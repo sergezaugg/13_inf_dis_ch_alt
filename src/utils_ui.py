@@ -73,11 +73,7 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels, n_facets = n_dis)
 
     # make plot with residuals
-    # fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels, n_facets = n_dis)
     fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels, n_facets = n_dis)
-
-
-
 
     # seasonality plot 
     fig_seas = make_lineplot_all_by_disease(x = df_plot_wide, xvar = seasonality, col_var = "year", 
@@ -385,6 +381,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
                     domainWidth=1.8,
                     tickWidth=1.8,
                     ticks=True,
+                    gridOpacity=0.5,
                     labelFontSize=11,
                     titleFontSize=14
                 )
@@ -424,18 +421,18 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     # Zero reference line
     # -----------------------------------------
 
-    zero_line = (
-        alt.Chart(
-            pd.DataFrame({"zero": [0]})
-        )
-        .mark_rule(
-            # color=colrs[2],
-            strokeWidth=2
-        )
-        .encode(
-            y="zero:Q"
-        )
-    )
+    # zero_line = (
+    #     alt.Chart(
+    #         pd.DataFrame({"zero": [0]})
+    #     )
+    #     .mark_rule(
+    #         # color=colrs[2],
+    #         strokeWidth=2
+    #     )
+    #     .encode(
+    #         y="zero:Q"
+    #     )
+    # )
 
     # -----------------------------------------
     # Layer and facet
@@ -553,8 +550,9 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                     domain=True,
                     domainWidth=1.8,
                     tickWidth=1.8,
-                    # gridColor=colrs_grid[0],
+                    ticks=True,
                     gridOpacity=0.5,
+                    labelFontSize=11,
                     titleFontSize=14
                 )
             ),
@@ -608,9 +606,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
             x="shared",
             y="independent"
         )
-        .configure_facet(
-            spacing=60
-        )
+        .configure_facet(spacing=60)
         .configure_view(
             stroke="#888888",
             strokeWidth=1

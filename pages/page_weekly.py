@@ -14,11 +14,8 @@ with st.sidebar:
 
 # title at top 
 titl = """
-    <span>Short-term trend from 10 weeks moving window (</span>
-    <span style="color: #f5630f;">━━━━━━</span>
-    <span>) and monthly values (</span>
-    <span style="color: #13bee0;">━━━━━━</span>
-    <span>)</span>
+    <span>Short-term trend from 10 weeks moving window</span>
+    <span>and monthly values</span>
     """
 
 with st.spinner("Rendering plots"):
