@@ -21,8 +21,9 @@ css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 
 # beta info top-left, v & (c) info bottom-left, logo
-st.html("""<div class="app-label">v0.9.0<br>© 2026 Serge Zaugg</div>""")
-st.logo(image='pics/z_logo_blue.png', size="large", link="https://github.com/sergezaugg")
+st.html("""<div class="beta-info">BETA</div>""")
+st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v0.9.1<br>© 2026 Serge Zaugg</div>""")
+st.logo(image='pics/z_logo_gold.png', size="large", link="https://github.com/sergezaugg")
 pd.set_option('display.max_rows', 500)
 
 #------------------------------
@@ -141,12 +142,12 @@ bg_color = st.get_option("theme.backgroundColor")
 
 # sidebar
 with st.sidebar:
-    st.markdown(f"""## :primary[**Swiss Infectious Disease Explorer**]""")
+    st.markdown(f"""## :primary[**SID-Explorer**]""")
     st.markdown("""
         <div style="line-height: 1.3; margin-bottom: 0.9em;">
-            <div>Data Version: <code>{}</code></text>
-            <div>Downloaded: <code>{}</code></div>
-            <div>Reference date: <code>{}</code></div>
+            <div>Data Version: <text>{}</text></div>
+            <div>Downloaded: <text>{}</text></div>
+            <div>Reference date: <text>{}</text></div>
         </div>
     """.format(ss.data_version['name'], ss.ts_downl, ss.ref_date.date()),
     unsafe_allow_html=True)

@@ -16,17 +16,18 @@ df_display = ss.df_overview
 cols = ['disease', 'dis_abbrev', 'type', 'description', 'yearly', 'monthly', 'weekly', ]
 df_display = df_display[cols]
 
-def highlight_yes(v):
-    if isinstance(v, str):
-        v = v.strip().lower()
-        if v == "yes":
-            return "background-color: #23a7e4"
-        if v == "no":
-            return "background-color: #991144"
-    return ""
+# def highlight_yes(v):
+#     if isinstance(v, str):
+#         v = v.strip().lower()
+#         if v == "yes":
+#             return "background-color: #23a7e4"
+#         if v == "no":
+#             return "background-color: #991144"
+#     return ""
 
 st.dataframe(
-    df_display.style.map(highlight_yes),
+    # df_display.style.map(highlight_yes),
+    df_display,
     hide_index=True,
     width="content",
     height=600,

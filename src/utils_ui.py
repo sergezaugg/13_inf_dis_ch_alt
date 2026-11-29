@@ -91,35 +91,30 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
         with c0:
             tab1, tab2, tab3 = st.tabs(["Values", "", ""], width="stretch", default="Values")
             with tab1:
-                # st.plotly_chart(fig_smo, use_container_width=True, key = "two_steps_smo")
-                # new 
                 st.altair_chart(fig_smo, theme="streamlit", width="stretch")
 
         with c1:   
             tab1, tab2, tab3 = st.tabs(["", "Seasonality", "Residuals"], width="stretch", default="Seasonality")
             with tab2:
-                # st.plotly_chart(fig_seas, use_container_width=True, key = "two_steps_seasonality_2")
                 st.altair_chart(fig_seas, theme="streamlit", width="stretch")
-
             with tab3:
-                # st.plotly_chart(fig_res, use_container_width=True, key = "two_steps_residuals_2")
                 st.altair_chart(fig_res, theme="streamlit",  width="stretch")
            
     st.text("Tip: Select one or more diseases using the left sidebar.")
 
 
-def ui_render_landing_page(df_trend, df_age, key, height, width, col_tit, use_contw, facet_col_spacing, y_var1, y_var2):
+def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, use_contw, facet_col_spacing, y_var1, y_var2):
     """ 
     render the landing page 
     """
 
     fig_bar  = make_data_age_barplot(df_age, height)
-    fig_grid = make_mini_trend_plot_grid(df_trend, height, width, facet_col_spacing, y_var1, y_var2)
+    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
 
     c0, c1 = st.columns([2,9], border =True)
     with c0:
         st.text(col_tit[0])
-        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key, 
+        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key,  
             config={
                 "displayModeBar": False,  # Hide toolbar
                 "scrollZoom": False,      # Disable scroll zoom
@@ -176,9 +171,8 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
                 title=x_title,
                 axis=alt.Axis(
                     grid=show_x_grid,
-                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
-                    domain=True,
+                    domain=False,
                     domainWidth=1.8,
                     tickWidth=1.8,
                     ticks=True,
@@ -193,9 +187,8 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
                 scale=alt.Scale(domainMin=0),
                 axis=alt.Axis(
                     grid=True,
-                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
-                    domain=True,
+                    domain=False,
                     domainWidth=1.8,
                     tickWidth=1.8,
                     titleFontSize=14
@@ -219,7 +212,8 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
             ]
         )
         .properties(
-            height=150
+            height=150,
+            width = 470
         )
     )
 
@@ -253,7 +247,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
         )
         .configure_view(
             stroke="#888888",
-            strokeWidth=1
+            strokeWidth=2
         )
     )
 
@@ -261,9 +255,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
 
 
 @st.cache_data(show_spinner="Creating plots")
-def make_barplot_by_disease_dense_wrapped(
-    x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid
-):
+def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
     """
     Bar plots by disease, wrapped into 3 columns.
     """
@@ -272,7 +264,7 @@ def make_barplot_by_disease_dense_wrapped(
 
     chart = (
         alt.Chart(x)
-        .mark_bar()
+        .mark_bar(size=10)
         .encode(
             x=alt.X(
                 f"{xvar}:T",
@@ -321,7 +313,7 @@ def make_barplot_by_disease_dense_wrapped(
         )
         .configure_view(
             stroke="#888888",
-            strokeWidth=1
+            strokeWidth=2
         )
     )
 
@@ -377,10 +369,10 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
                 scale=alt.Scale(domain=x_domain),
                 axis=alt.Axis(
                     grid=False,
-                    domain=True,
+                    domain=False, # !!
+                    ticks=True,
                     domainWidth=1.8,
                     tickWidth=1.8,
-                    ticks=True,
                     gridOpacity=0.5,
                     labelFontSize=11,
                     titleFontSize=14
@@ -390,12 +382,11 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
             y=alt.Y(
                 f"{outcome}:Q",
                 title=labels.get(outcome, outcome),
-                # scale=alt.Scale(zero=True),
                 axis=alt.Axis(
-                    grid=True,
-                    # gridColor=colrs_grid[0],
+                    grid=False,
+                    domain=False, # !!
+                    ticks=True,
                     gridOpacity=0.5,
-                    domain=True,
                     domainWidth=1.8,
                     tickWidth=1.8,
                     titleFontSize=14
@@ -413,26 +404,10 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
             ]
         )
         .properties(
-            height=150
+            height=150,
+            width = 530
         )
     )
-
-    # -----------------------------------------
-    # Zero reference line
-    # -----------------------------------------
-
-    # zero_line = (
-    #     alt.Chart(
-    #         pd.DataFrame({"zero": [0]})
-    #     )
-    #     .mark_rule(
-    #         # color=colrs[2],
-    #         strokeWidth=2
-    #     )
-    #     .encode(
-    #         y="zero:Q"
-    #     )
-    # )
 
     # -----------------------------------------
     # Layer and facet
@@ -441,7 +416,6 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     chart = (
     alt.layer(
         line,
-        # zero_line,
         data=df
     )
     .facet(
@@ -464,7 +438,10 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     .configure_facet(spacing=60)
     .configure_view(
         stroke="#888888",
-        strokeWidth=1
+        strokeWidth=2
+    )
+    .configure_axis(
+        domain=False
     )
    
     )
@@ -529,7 +506,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                 scale=alt.Scale(domain=x_domain),
                 axis=alt.Axis(
                     grid=False,
-                    domain=True,
+                    domain=False,
                     domainWidth=1.8,
                     tickWidth=1.8,
                     ticks=True,
@@ -547,7 +524,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                 scale=alt.Scale(domainMin=0),
                 axis=alt.Axis(
                     grid=True,
-                    domain=True,
+                    domain=False,
                     domainWidth=1.8,
                     tickWidth=1.8,
                     ticks=True,
@@ -579,7 +556,8 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
             ]
         )
         .properties(
-            height=150
+            height=150,
+            width = 530
         )
     )
 
@@ -609,7 +587,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
         .configure_facet(spacing=60)
         .configure_view(
             stroke="#888888",
-            strokeWidth=1
+            strokeWidth=2
         )
     )
 
@@ -669,7 +647,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
                     grid=False,
                     labels=False,
                     ticks=False,
-                    domain=True
+                    domain=False
                 )
             ),
             y=alt.Y(
@@ -680,19 +658,18 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
                     grid=False,
                     labels=True,
                     ticks=True,
-                    domain=True
+                    domain=False
                 )
             ),
             color=alt.Color(
                 "measure:N",
                 scale=alt.Scale(
                     domain=["Data", "Trend"],
-                    # range=[colrs[1], colrs[2]]
                 ),
                 legend=alt.Legend(
                     title=None,
-                    orient="top",
-                    direction="horizontal",
+                    orient="right",
+                    direction="vertical",
                     labelFontSize=14
                 )
             ),
@@ -709,24 +686,58 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         )
     )
 
+    # # Reference date
+    # ref_line = (
+    #     alt.Chart()
+    #     .mark_rule(
+    #         color="green",
+    #         strokeWidth=2,
+    #         strokeDash=[2, 3]
+    #     )
+    #     .encode(
+    #         x=alt.datum(pd.to_datetime(ss.ref_date))
+    #     )
+    # )
+
     # Reference date
     ref_line = (
         alt.Chart()
         .mark_rule(
-            color="green",
-            strokeWidth=2,
-            strokeDash=[2, 3]
+            strokeWidth=1,
+            strokeDash=[3, 3]
         )
         .encode(
-            x=alt.datum(pd.to_datetime(ss.ref_date))
+            x=alt.datum(pd.to_datetime(ss.ref_date)),
+            color=alt.value("green")
         )
     )
+
+
+    ref_text = (
+        alt.Chart()
+        .mark_text(
+            text="Ref",
+            color="green",
+            fontSize=11,
+            align="center",
+            dx=0,
+            dy=-15
+        )
+        .encode(
+            x=alt.datum(pd.to_datetime(ss.ref_date)),
+            y=alt.value(5)
+        )
+    )
+
+
+
 
     # Layer and facet
     chart = (
         alt.layer(
             lines,
             ref_line,
+            ref_text,
             data=df_plot
         )
 
@@ -737,7 +748,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
                 header=alt.Header(
                     labelFontSize=12,
                     labelFontWeight="bold",
-                    labelPadding=5
+                    labelPadding=0
                 )
             ),
             columns=n_cols
@@ -753,7 +764,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         )
         .configure_view(
             stroke="#888888",
-            strokeWidth=1
+            strokeWidth=2
         )
     )
 

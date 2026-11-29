@@ -30,7 +30,7 @@ div[data-testid="stElementContainer"]:has(
    ------------------------------------------------------------ */
 
 [data-testid="stMainBlockContainer"] {
-    padding-top: 5rem;
+    padding-top: 3rem;
     padding-left: 1.8rem;
 }
 
@@ -78,4 +78,19 @@ div[data-testid="stElementContainer"]:has(
     pointer-events: none;
 }
 
+
+/* =========================
+   Beta notice
+========================= */
+
+.beta-info {
+    position: fixed;
+    top: 50px;
+    left: 20px;
+    color: #9B713A;
+    font-size: 15px;
+    line-height: 1.4;
+    z-index: 999999;
+    pointer-events: none;
+}
 

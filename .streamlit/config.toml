@@ -19,7 +19,7 @@ linkColor = "#9B713A"
 borderColor = "#D5C7B3"
 chartCategoricalColors = [
     "#DAA520",
-    "#32787D",
+    "#f5440e",
     "#C47A5A",
     "#7B91AC",
     "#A58AAB",
@@ -43,7 +43,7 @@ linkColor = "#65BDF0"
 borderColor = "#3B3F4A"
 chartCategoricalColors = [
     "#23A7E4",
-    "#f56a0e",
+    "#f5440e",
     "#8AB17D",
     "#E76F51",
     "#B39DDB",

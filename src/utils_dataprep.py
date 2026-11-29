@@ -54,7 +54,7 @@ def download_all_data():
             data_di[data_set_name] = df
 
         ts = datetime.now().strftime("%Y-%m-%d %H:%M")
-        data_source = "✅ Sucessfully downloaded"
+        data_source = "✓ Successfully downloaded"
 
     except:
         print("Warning: fall back to historical_data!")
