@@ -70,8 +70,6 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
         labels = ss.labels, 
         facet_labels = True)
 
-
-
     with st.container(border=True):
 
         st.markdown(left_title, unsafe_allow_html=True)
@@ -89,7 +87,8 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
             with tab3:
                 st.altair_chart(fig_res, theme="streamlit",  width="stretch")
            
-    st.text("Tip: Select one or more diseases using the left sidebar.")
+    st.caption("Tip: Select one or more diseases using the left sidebar.")
+    st.caption("Tip: With mouse Zoom (wheel) and pan (left-click-drag), double-click to reset.")
 
 def ui_render_basic_facet_plot_page(data, key):
     """
@@ -124,10 +123,7 @@ def ui_render_basic_facet_plot_page(data, key):
     with st.container(border=True):
         st.altair_chart(fig_a, theme="streamlit", width="stretch")
 
-
-
-
-    st.text("Tip: Select one or more diseases using the left sidebar.")  
+    st.caption("Tip: Select one or more diseases using the left sidebar.")  
 
 # ---------------------------
 # plots for ui_render_landing_page
@@ -177,8 +173,6 @@ def make_data_age_barplot(df_plot, height):
     )
 
     return chart
-
-
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
@@ -273,6 +267,8 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     )
 
 
+
+
     # Reference date
     ref_line = (
         alt.Chart()
@@ -282,7 +278,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         )
         .encode(
             x=alt.datum(pd.to_datetime(ss.ref_date)),
-            color=alt.value("green")
+            color=alt.value("#666A74")
         )
     )
 
@@ -291,8 +287,10 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         alt.Chart()
         .mark_text(
             text="Ref",
-            color="green",
-            fontSize=11,
+            color="#666A74",
+            font="Inter",
+            fontSize=12,
+            fontWeight="normal",
             align="center",
             dx=0,
             dy=-15
@@ -340,6 +338,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
             stroke="#888888",
             strokeWidth=2
         )
+        
     )
 
     return chart
@@ -438,6 +437,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels):
             height=150,
             width = 530
         )
+
     )
 
     # -----------------------------------------
@@ -467,7 +467,8 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels):
         .configure_view(
             stroke="#888888",
             strokeWidth=2
-        )
+        )   
+        .interactive(bind_y=False)   
     )
 
     return chart
@@ -582,6 +583,8 @@ def make_lineplot_all_by_disease(x, xvar, col_var, outcome, labels, facet_labels
             stroke="#888888",
             strokeWidth=2
         )
+        # allow horiz zoom
+        .interactive(bind_y=False)   
     )
 
     return chart
@@ -692,6 +695,8 @@ def make_plot_resid(df_wide, xvar, outcome, labels):
     .configure_axis(
         domain=False
     )
+    # allow horiz zoom
+    .interactive(bind_y=False)   
    
     )
 
