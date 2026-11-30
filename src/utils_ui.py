@@ -39,7 +39,8 @@ def ui_render_basic_facet_plot_page(data, key, plotfun):
 
     df_plot = data[data['dis_abbrev'].isin(sel_dis)]
 
-    fig_a = plotfun(x = df_plot, xvar = "date",  n_facets = n_dis, outcome = selected_outcome, 
+    fig_a = plotfun(x = df_plot, xvar = "date",  
+        outcome = selected_outcome, 
         labels = ss.labels, show_x_grid = False, facet_labels = True)
     
     with st.container(border=True):
@@ -81,15 +82,15 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     df_plot_wide = dat_wide[dat_wide['dis_abbrev'].isin(sel_dis)]
 
     # make plot with trend and data  
-    fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels, n_facets = n_dis)
+    fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels)
 
     # make plot with residuals
-    fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels, n_facets = n_dis)
+    fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels)
 
     # seasonality plot 
     fig_seas = make_lineplot_all_by_disease(x = df_plot_wide, xvar = seasonality, col_var = "year", 
-        n_facets = n_dis, outcome = yvars[0], 
-        labels = ss.labels, show_x_grid = False,
+        outcome = yvars[0], 
+        labels = ss.labels, 
         facet_labels = True)
 
 
@@ -335,7 +336,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
 
 
 @st.cache_data(show_spinner="Creating plots")
-def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
+def make_plot_smo(df_plot, y_var1, y_var2, labels):
     """
     Faceted time-series plots using Altair.
     One row per disease, two measures per panel.
@@ -460,7 +461,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
     return chart
 
 @st.cache_data(show_spinner="Creating plots")
-def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
+def make_lineplot_all_by_disease(x, xvar, col_var, outcome, labels, facet_labels):
     """
     Faceted time-series plots using Altair.
     One row per disease, coloured by col_var.
@@ -574,7 +575,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, fa
     return chart
 
 @st.cache_data(show_spinner="Creating plots")
-def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
+def make_plot_resid(df_wide, xvar, outcome, labels):
     """
     Faceted residual plots using Altair.
     One row per disease, with a horizontal zero reference line.
@@ -688,7 +689,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
 
 
 @st.cache_data(show_spinner="Creating plots")
-def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
+def make_barplot_by_disease_dense_wrapped(x, xvar, outcome, labels, facet_labels, show_x_grid):
     """
     Bar plots by disease, wrapped into 3 columns.
     """
