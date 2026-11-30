@@ -128,190 +128,189 @@ def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, use_c
 # ---------------------------
 # plots
 
+
 @st.cache_data(show_spinner="Creating plots")
-def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
+def make_data_age_barplot(df_plot, height):
     """
-    Faceted time-series plots using Altair.
-    One row per disease, coloured by col_var.
+    df_plot : A data frame that has exactly one row per disease
+    and at least the columns 'dis_abbrev' and 'days_elapsed'
+    """
+    df_bar_plot = df_plot.sort_values('dis_abbrev', ascending=False)
+    labels = {"days_elapsed" :  "Data age [days]",}
+    fig_bar = px.bar(
+        data_frame=df_bar_plot,
+        x='days_elapsed',
+        y='dis_abbrev',
+        color='days_elapsed',
+        height=height,
+        orientation="h",
+        labels=labels,
+        color_continuous_scale='bluered',
+        range_color=[0, 150],  # fixed mapping: 0–365 days
+        )   
+    fig_bar.update_xaxes(range=[0, 200])
+    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True, title_text=None,)
+    fig_bar.update_xaxes(showline = True, linewidth=1.8, mirror=True, )
+    fig_bar.update_traces(width=0.5)
+    fig_bar.update_coloraxes(showscale=False)
+    fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
+    return fig_bar
+
+@st.cache_data(show_spinner="Creating plots")
+def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
+    """
+    Make trend grid plots for the landing page.
+
+    df_plot: wide-format DataFrame containing date, disease,
+             y_var1 and y_var2.
     """
 
-    # -----------------------------------------
-    # Prepare data
-    # -----------------------------------------
+    # Keep only required variables
+    df_plot = df_plot[
+        ["disease", "date", y_var1, y_var2]
+    ].copy()
 
-    x = x.sort_values(["disease", col_var, xvar]).copy()
-
-    # -----------------------------------------
-    # axis limits
-    # -----------------------------------------
-
-    x_min = x[xvar].min()
-    x_max = x[xvar].max()
-    margin = (x_max - x_min) * 0.03
-    x_domain = [x_min - margin, x_max + margin]
-
-    # -----------------------------------------
-    # Axis titles
-    # -----------------------------------------
-
-    x_title = labels.get(xvar, xvar)
-    y_title = labels.get(outcome, outcome)
-    color_title = labels.get(col_var, col_var)
-
-    # -----------------------------------------
-    # Line plot with markers
-    # -----------------------------------------
-
-    chart = (
-        alt.Chart(x)
-        .mark_line(
-            point=alt.OverlayMarkDef(
-                filled=True,
-                size=25
-            ),
-            strokeWidth=2
-        )
-        .encode(
-
-            x=alt.X(
-                f"{xvar}:Q",
-                title=x_title,
-                scale=alt.Scale(domain=x_domain),
-            ),
-
-            y=alt.Y(
-                f"{outcome}:Q",
-                title=y_title,
-                scale=alt.Scale(
-                    # domainMin=0,
-                    zero=False,
-                    padding=10
-                ),
-            ),
-
-            color=alt.Color(
-                f"{col_var}:N",
-                title=color_title
-            ),
-
-            detail=alt.Detail(
-                "disease:N"
-            ),
-
-         
-        )
-        .properties(
-            height=150,
-            width = 470
-        )
+    # Reshape to long format
+    df_plot = df_plot.melt(
+        id_vars=["disease", "date"],
+        value_vars=[y_var1, y_var2],
+        var_name="measure",
+        value_name="resp_var"
     )
 
-    # -----------------------------------------
-    # Faceting
-    # -----------------------------------------
+    # Rename measures for the legend
+    df_plot["measure"] = df_plot["measure"].map({
+        y_var1: "Data",
+        y_var2: "Trend"
+    })
 
-    chart = (
-        chart
-        .facet(
-            row=alt.Facet(
-                "disease:N",
+    n_cols = 4
+    n_facets = df_plot["disease"].nunique()
+    n_rows = max(1, int(np.ceil(n_facets / n_cols)))
+
+    total_width = width #or 1200
+    total_height = height or 400
+
+    facet_width = max(100, int(total_width / n_cols))
+    facet_height = max(50, int(total_height / n_rows))
+
+    # Approximate Plotly's relative facet spacing
+    spacing_px = max(5, int(facet_col_spacing * facet_width))
+
+    # Main line chart
+    lines = (
+        alt.Chart()
+        .mark_line(strokeWidth=3)
+        .encode(
+            x=alt.X(
+                "date:T",
                 title=None,
-                header=alt.Header(
-                    labels=facet_labels,
-                    labelFontSize=16,
-                    labelFontWeight="bold",
-                    labelAngle=-90,
-                    labelPadding=12,
-                    orient="right"
-                )
-            )
-        )
-        .resolve_scale(
-            x="shared",
-            y="independent",
-            color="shared"
-        )
-        .configure_facet(
-            spacing=60
-        )
-        .configure_view(
-            stroke="#888888",
-            strokeWidth=2
-        )
-    )
-
-    return chart
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@st.cache_data(show_spinner="Creating plots")
-def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
-    """
-    Bar plots by disease, wrapped into 3 columns.
-    """
-
-    x = x.sort_values(["disease", xvar]).copy()
-
-    chart = (
-        alt.Chart(x)
-        .mark_bar(size=10)
-        .encode(
-            x=alt.X(
-                f"{xvar}:T",
-                title=labels.get(xvar, xvar),
                 axis=alt.Axis(
-                    format="%Y",
-                    grid=show_x_grid,
-                    labelAngle=0
+                    grid=False,
+                    labels=False,
+                    ticks=False,
+                    domain=False
                 )
             ),
             y=alt.Y(
-                f"{outcome}:Q",
-                title=labels.get(outcome, outcome),
-                scale=alt.Scale(domainMin=0),
-                axis=alt.Axis(grid=True)
+                "resp_var:Q",
+                title=None,
+                scale=alt.Scale(zero=True),
+                axis=alt.Axis(
+                    grid=False,
+                    labels=True,
+                    ticks=True,
+                    domain=False
+                )
+            ),
+            color=alt.Color(
+                "measure:N",
+                scale=alt.Scale(
+                    domain=["Data", "Trend"],
+                ),
+                legend=alt.Legend(
+                    title=None,
+                    orient="right",
+                    direction="vertical",
+                    labelFontSize=14
+                )
             ),
             tooltip=[
                 alt.Tooltip("disease:N"),
-                alt.Tooltip(f"{xvar}:T"),
-                alt.Tooltip(f"{outcome}:Q")
+                alt.Tooltip("date:T"),
+                alt.Tooltip("measure:N"),
+                alt.Tooltip("resp_var:Q", format=".2f")
             ]
         )
         .properties(
-            width=250,
-            height=90
+            width=facet_width,
+            height=facet_height
         )
+    )
+
+
+    # Reference date
+    ref_line = (
+        alt.Chart()
+        .mark_rule(
+            strokeWidth=1,
+            strokeDash=[3, 3]
+        )
+        .encode(
+            x=alt.datum(pd.to_datetime(ss.ref_date)),
+            color=alt.value("green")
+        )
+    )
+
+
+    ref_text = (
+        alt.Chart()
+        .mark_text(
+            text="Ref",
+            color="green",
+            fontSize=11,
+            align="center",
+            dx=0,
+            dy=-15
+        )
+        .encode(
+            x=alt.datum(pd.to_datetime(ss.ref_date)),
+            y=alt.value(5)
+        )
+    )
+
+
+
+
+    # Layer and facet
+    chart = (
+        alt.layer(
+            lines,
+            ref_line,
+            ref_text,
+            data=df_plot
+        )
+
         .facet(
             facet=alt.Facet(
                 "disease:N",
                 title=None,
                 header=alt.Header(
-                    labels=facet_labels,
-                    labelFontSize=14,
+                    labelFontSize=12,
                     labelFontWeight="bold",
-                    labelPadding=10
+                    labelPadding=0
                 )
             ),
-            columns=4
+            columns=n_cols
         )
+
         .resolve_scale(
             x="shared",
             y="independent"
         )
+     
         .configure_facet(
-            spacing=20
+            spacing=spacing_px
         )
         .configure_view(
             stroke="#888888",
@@ -322,116 +321,6 @@ def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, fa
     return chart
 
 
-@st.cache_data(show_spinner="Creating plots")
-def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
-    """
-    Faceted residual plots using Altair.
-    One row per disease, with a horizontal zero reference line.
-    """
-
-    # -----------------------------------------
-    # Prepare data
-    # -----------------------------------------
-
-    df = df_wide[["disease", xvar, outcome]].copy()
-
-    df[xvar] = pd.to_datetime(df[xvar])
-
-    # -----------------------------------------
-    # X-axis limits
-    # -----------------------------------------
-
-    x_min = df[xvar].min()
-    x_max = df[xvar].max()
-
-    margin = (x_max - x_min) * 0.03
-
-    x_domain = [x_min - margin, x_max + margin]
-
-    # -----------------------------------------
-    # Residual time series
-    # -----------------------------------------
-
-    line = (
-        alt.Chart(df)
-        .mark_line(
-            # color=colrs[1],
-            strokeWidth=2
-        )
-        .encode(
-
-            x=alt.X(
-                f"{xvar}:T",
-                title=labels.get(xvar, xvar),
-                scale=alt.Scale(domain=x_domain),
-            
-            ),
-
-            y=alt.Y(
-                f"{outcome}:Q",
-                title=labels.get(outcome, outcome),
-                scale=alt.Scale(
-                    # domainMin=0,
-                    zero=False,
-                    padding=10
-                ),
-              
-            ),
-
-            tooltip=[
-                alt.Tooltip("disease:N", title="Disease"),
-                alt.Tooltip(f"{xvar}:T", title="Date"),
-                alt.Tooltip(
-                    f"{outcome}:Q",
-                    title="Residual",
-                    format=".2f"
-                )
-            ]
-        )
-        .properties(
-            height=150,
-            width = 530
-        )
-    )
-
-    # -----------------------------------------
-    # Layer and facet
-    # -----------------------------------------
-
-    chart = (
-    alt.layer(
-        line,
-        data=df
-    )
-    .facet(
-        row=alt.Facet(
-            "disease:N",
-            title=None,
-            header=alt.Header(
-                labelFontSize=16,
-                labelFontWeight="bold",
-                labelAngle=-90,
-                labelPadding=12,
-                orient="right"
-            )
-        )
-    )
-    .resolve_scale(
-        x="shared",
-        y="independent"
-    )
-    .configure_facet(spacing=60)
-    .configure_view(
-        stroke="#888888",
-        strokeWidth=2
-    )
-    .configure_axis(
-        domain=False
-    )
-   
-    )
-
-    return chart
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -559,174 +448,111 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
 
     return chart
 
-
 @st.cache_data(show_spinner="Creating plots")
-def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
+def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
     """
-    Make trend grid plots for the landing page.
-
-    df_plot: wide-format DataFrame containing date, disease,
-             y_var1 and y_var2.
+    Faceted time-series plots using Altair.
+    One row per disease, coloured by col_var.
     """
 
-    # Keep only required variables
-    df_plot = df_plot[
-        ["disease", "date", y_var1, y_var2]
-    ].copy()
+    # -----------------------------------------
+    # Prepare data
+    # -----------------------------------------
 
-    # Reshape to long format
-    df_plot = df_plot.melt(
-        id_vars=["disease", "date"],
-        value_vars=[y_var1, y_var2],
-        var_name="measure",
-        value_name="resp_var"
-    )
+    x = x.sort_values(["disease", col_var, xvar]).copy()
 
-    # Rename measures for the legend
-    df_plot["measure"] = df_plot["measure"].map({
-        y_var1: "Data",
-        y_var2: "Trend"
-    })
+    # -----------------------------------------
+    # axis limits
+    # -----------------------------------------
 
-    n_cols = 4
-    n_facets = df_plot["disease"].nunique()
-    n_rows = max(1, int(np.ceil(n_facets / n_cols)))
+    x_min = x[xvar].min()
+    x_max = x[xvar].max()
+    margin = (x_max - x_min) * 0.03
+    x_domain = [x_min - margin, x_max + margin]
 
-    total_width = width #or 1200
-    total_height = height or 400
+    # -----------------------------------------
+    # Axis titles
+    # -----------------------------------------
 
-    facet_width = max(100, int(total_width / n_cols))
-    facet_height = max(50, int(total_height / n_rows))
+    x_title = labels.get(xvar, xvar)
+    y_title = labels.get(outcome, outcome)
+    color_title = labels.get(col_var, col_var)
 
-    # Approximate Plotly's relative facet spacing
-    spacing_px = max(5, int(facet_col_spacing * facet_width))
+    # -----------------------------------------
+    # Line plot with markers
+    # -----------------------------------------
 
-    # Main line chart
-    lines = (
-        alt.Chart()
-        .mark_line(strokeWidth=3)
+    chart = (
+        alt.Chart(x)
+        .mark_line(
+            point=alt.OverlayMarkDef(
+                filled=True,
+                size=25
+            ),
+            strokeWidth=2
+        )
         .encode(
+
             x=alt.X(
-                "date:T",
-                title=None,
-                axis=alt.Axis(
-                    grid=False,
-                    labels=False,
-                    ticks=False,
-                    domain=False
-                )
+                f"{xvar}:Q",
+                title=x_title,
+                scale=alt.Scale(domain=x_domain),
             ),
+
             y=alt.Y(
-                "resp_var:Q",
-                title=None,
-                scale=alt.Scale(zero=True),
-                axis=alt.Axis(
-                    grid=False,
-                    labels=True,
-                    ticks=True,
-                    domain=False
-                )
-            ),
-            color=alt.Color(
-                "measure:N",
+                f"{outcome}:Q",
+                title=y_title,
                 scale=alt.Scale(
-                    domain=["Data", "Trend"],
+                    # domainMin=0,
+                    zero=False,
+                    padding=10
                 ),
-                legend=alt.Legend(
-                    title=None,
-                    orient="right",
-                    direction="vertical",
-                    labelFontSize=14
-                )
             ),
-            tooltip=[
-                alt.Tooltip("disease:N"),
-                alt.Tooltip("date:T"),
-                alt.Tooltip("measure:N"),
-                alt.Tooltip("resp_var:Q", format=".2f")
-            ]
+
+            color=alt.Color(
+                f"{col_var}:N",
+                title=color_title
+            ),
+
+            detail=alt.Detail(
+                "disease:N"
+            ),
+
+         
         )
         .properties(
-            width=facet_width,
-            height=facet_height
+            height=150,
+            width = 470
         )
     )
 
-    # # Reference date
-    # ref_line = (
-    #     alt.Chart()
-    #     .mark_rule(
-    #         color="green",
-    #         strokeWidth=2,
-    #         strokeDash=[2, 3]
-    #     )
-    #     .encode(
-    #         x=alt.datum(pd.to_datetime(ss.ref_date))
-    #     )
-    # )
+    # -----------------------------------------
+    # Faceting
+    # -----------------------------------------
 
-    # Reference date
-    ref_line = (
-        alt.Chart()
-        .mark_rule(
-            strokeWidth=1,
-            strokeDash=[3, 3]
-        )
-        .encode(
-            x=alt.datum(pd.to_datetime(ss.ref_date)),
-            color=alt.value("green")
-        )
-    )
-
-
-    ref_text = (
-        alt.Chart()
-        .mark_text(
-            text="Ref",
-            color="green",
-            fontSize=11,
-            align="center",
-            dx=0,
-            dy=-15
-        )
-        .encode(
-            x=alt.datum(pd.to_datetime(ss.ref_date)),
-            y=alt.value(5)
-        )
-    )
-
-
-
-
-    # Layer and facet
     chart = (
-        alt.layer(
-            lines,
-            ref_line,
-            ref_text,
-            data=df_plot
-        )
-
+        chart
         .facet(
-            facet=alt.Facet(
+            row=alt.Facet(
                 "disease:N",
                 title=None,
                 header=alt.Header(
-                    labelFontSize=12,
+                    labels=facet_labels,
+                    labelFontSize=16,
                     labelFontWeight="bold",
-                    labelPadding=0
+                    labelAngle=-90,
+                    labelPadding=12,
+                    orient="right"
                 )
-            ),
-            columns=n_cols
+            )
         )
-
         .resolve_scale(
             x="shared",
-            y="independent"
+            y="independent",
+            color="shared"
         )
-     
         .configure_facet(
-            spacing=spacing_px
+            spacing=60
         )
         .configure_view(
             stroke="#888888",
@@ -736,31 +562,202 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
 
     return chart
 
+@st.cache_data(show_spinner="Creating plots")
+def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
+    """
+    Faceted residual plots using Altair.
+    One row per disease, with a horizontal zero reference line.
+    """
+
+    # -----------------------------------------
+    # Prepare data
+    # -----------------------------------------
+
+    df = df_wide[["disease", xvar, outcome]].copy()
+
+    df[xvar] = pd.to_datetime(df[xvar])
+
+    # -----------------------------------------
+    # X-axis limits
+    # -----------------------------------------
+
+    x_min = df[xvar].min()
+    x_max = df[xvar].max()
+
+    margin = (x_max - x_min) * 0.03
+
+    x_domain = [x_min - margin, x_max + margin]
+
+    # -----------------------------------------
+    # Residual time series
+    # -----------------------------------------
+
+    line = (
+        alt.Chart(df)
+        .mark_line(
+            # color=colrs[1],
+            strokeWidth=2
+        )
+        .encode(
+
+            x=alt.X(
+                f"{xvar}:T",
+                title=labels.get(xvar, xvar),
+                scale=alt.Scale(domain=x_domain),
+            
+            ),
+
+            y=alt.Y(
+                f"{outcome}:Q",
+                title=labels.get(outcome, outcome),
+                scale=alt.Scale(
+                    # domainMin=0,
+                    zero=False,
+                    padding=10
+                ),
+              
+            ),
+
+            tooltip=[
+                alt.Tooltip("disease:N", title="Disease"),
+                alt.Tooltip(f"{xvar}:T", title="Date"),
+                alt.Tooltip(
+                    f"{outcome}:Q",
+                    title="Residual",
+                    format=".2f"
+                )
+            ]
+        )
+        .properties(
+            height=150,
+            width = 530
+        )
+    )
+
+    # -----------------------------------------
+    # Layer and facet
+    # -----------------------------------------
+
+    chart = (
+    alt.layer(
+        line,
+        data=df
+    )
+    .facet(
+        row=alt.Facet(
+            "disease:N",
+            title=None,
+            header=alt.Header(
+                labelFontSize=16,
+                labelFontWeight="bold",
+                labelAngle=-90,
+                labelPadding=12,
+                orient="right"
+            )
+        )
+    )
+    .resolve_scale(
+        x="shared",
+        y="independent"
+    )
+    .configure_facet(spacing=60)
+    .configure_view(
+        stroke="#888888",
+        strokeWidth=2
+    )
+    .configure_axis(
+        domain=False
+    )
+   
+    )
+
+    return chart
+
+
+
+
 
 @st.cache_data(show_spinner="Creating plots")
-def make_data_age_barplot(df_plot, height):
+def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
     """
-    df_plot : A data frame that has exactly one row per disease
-    and at least the columns 'dis_abbrev' and 'days_elapsed'
+    Bar plots by disease, wrapped into 3 columns.
     """
-    df_bar_plot = df_plot.sort_values('dis_abbrev', ascending=False)
-    labels = {"days_elapsed" :  "Data age [days]",}
-    fig_bar = px.bar(
-        data_frame=df_bar_plot,
-        x='days_elapsed',
-        y='dis_abbrev',
-        color='days_elapsed',
-        height=height,
-        orientation="h",
-        labels=labels,
-        color_continuous_scale='bluered',
-        range_color=[0, 150],  # fixed mapping: 0–365 days
-        )   
-    fig_bar.update_xaxes(range=[0, 200])
-    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True, title_text=None,)
-    fig_bar.update_xaxes(showline = True, linewidth=1.8, mirror=True, )
-    fig_bar.update_traces(width=0.5)
-    fig_bar.update_coloraxes(showscale=False)
-    fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
-    return fig_bar
+
+    x = x.sort_values(["disease", xvar]).copy()
+
+    # -----------------------------------------
+    # axis limits
+    # -----------------------------------------
+
+    x_min = x[xvar].min()
+    x_max = x[xvar].max()
+    margin = (x_max - x_min) * 0.03
+    x_domain = [x_min - margin, x_max + margin]
+    
+
+    chart = (
+        alt.Chart(x)
+        .mark_bar(size=10)
+        .encode(
+
+            x=alt.X(
+                f"{xvar}:T",
+                title=labels.get(xvar, xvar),
+                scale=alt.Scale(domain=x_domain),
+                axis=alt.Axis(
+                    format="%Y",
+                    tickCount="year",
+                    grid=show_x_grid,
+                    labelAngle=-90
+                )
+            ),
+
+            y=alt.Y(
+                f"{outcome}:Q",
+                title=labels.get(outcome, outcome),
+                axis=alt.Axis(grid=True),
+                scale=alt.Scale(
+                    domainMin=0,
+                    zero=False,
+                    padding=5
+                ),
+            ),
+
+            tooltip=[
+                alt.Tooltip("disease:N"),
+                alt.Tooltip(f"{xvar}:T"),
+                alt.Tooltip(f"{outcome}:Q")
+            ]
+        )
+        .properties(
+            width=250,
+            height=90
+        )
+        .facet(
+            facet=alt.Facet(
+                "disease:N",
+                title=None,
+                header=alt.Header(
+                    labels=facet_labels,
+                    labelFontSize=14,
+                    labelFontWeight="bold",
+                    labelPadding=10
+                )
+            ),
+            columns=4
+        )
+        .resolve_scale(
+            x="shared",
+            y="independent"
+        )
+        .configure_facet(
+            spacing=20
+        )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=2
+        )
+    )
+
+    return chart
 
