@@ -95,7 +95,7 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
            
     st.text("Tip: Select one or more diseases using the left sidebar.")
 
-def ui_render_basic_facet_plot_page(data, key, plotfun):
+def ui_render_basic_facet_plot_page(data, key):
     """
     """
     with st.sidebar:
@@ -121,7 +121,7 @@ def ui_render_basic_facet_plot_page(data, key, plotfun):
 
     df_plot = data[data['dis_abbrev'].isin(sel_dis)]
 
-    fig_a = plotfun(x = df_plot, xvar = "date",  
+    fig_a = make_barplot_by_disease_dense_wrapped(x = df_plot, xvar = "date",  
         outcome = selected_outcome, 
         labels = ss.labels, show_x_grid = False, facet_labels = True)
     
