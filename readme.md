@@ -5,7 +5,6 @@
 - Detailed summary of data freshness for each disease
 - Select custom disease subset to compare
 - simple moving-window-based estimation of trends 
-- Interactive and zoomable plotly plots
 - Data automatically downloaded via the official FOPH API
 - Protected maintenance page to manually re-download data via API
 
@@ -13,9 +12,9 @@
 <img src="pics/app_screenshot.png" width="500">
 
 ### Dependencies
-- Python 3.12 
-- Streamlit 1.64.0
-- Plotly 7.1.0
+- Python 
+- Streamlit 
+- Altair
 
 ### Dependencies Data Source
 - [FOPH Infectious Disease Data API](https://www.idd.bag.admin.ch/en/portal-data).

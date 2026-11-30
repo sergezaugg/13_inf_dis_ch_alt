@@ -5,7 +5,6 @@
 
 import streamlit as st
 from streamlit import session_state as ss
-import plotly.express as px
 import altair as alt
 import pandas as pd 
 import numpy as np
@@ -13,45 +12,24 @@ import numpy as np
 # ---------------------------
 # ui elements  
 
-def ui_render_basic_facet_plot_page(data, key, plotfun):
+def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, facet_col_spacing, y_var1, y_var2):
+    """ 
+    render the landing page 
     """
-    """
-    with st.sidebar:
-        # select via form
-        with st.form(key="disease_form0"):    
-            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
-            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
-                persist_state = "session", horizontal=True, 
-                format_func=lambda x: radio_labels[x],
-                )
-    
-            opt_disea = data['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:6], key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
 
-    # apply user selection upon user's confirmation
-    n_dis = len(sel_dis)
+    fig_bar  = make_data_age_barplot(df_age, height)
 
-    if n_dis <= 0:
-        st.warning('Please select at least one disease', width = 350)
-        st.stop()
+    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
 
+    c0, c1 = st.columns([2,9], border =True)
+    with c0:
+        st.text(col_tit[0])
+        st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
 
-    df_plot = data[data['dis_abbrev'].isin(sel_dis)]
-
-    fig_a = plotfun(x = df_plot, xvar = "date",  n_facets = n_dis, outcome = selected_outcome, 
-        labels = ss.labels, show_x_grid = False, facet_labels = True)
-    
-    with st.container(border=True):
-        # st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
-        st.altair_chart(fig_a, theme="streamlit", width="stretch")
-
-
-
-
-    st.text("Tip: Select one or more diseases using the left sidebar.")  
-
-          
+    with c1:
+        st.text(col_tit[1])
+        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
+        
 def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     """
     """
@@ -81,18 +59,16 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     df_plot_wide = dat_wide[dat_wide['dis_abbrev'].isin(sel_dis)]
 
     # make plot with trend and data  
-    fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels, n_facets = n_dis)
+    fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels)
 
     # make plot with residuals
-    fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels, n_facets = n_dis)
+    fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels)
 
     # seasonality plot 
     fig_seas = make_lineplot_all_by_disease(x = df_plot_wide, xvar = seasonality, col_var = "year", 
-        n_facets = n_dis, outcome = yvars[0], 
-        labels = ss.labels, show_x_grid = False,
+        outcome = yvars[0], 
+        labels = ss.labels, 
         facet_labels = True)
-
-
 
     with st.container(border=True):
 
@@ -111,61 +87,92 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
             with tab3:
                 st.altair_chart(fig_res, theme="streamlit",  width="stretch")
            
-    st.text("Tip: Select one or more diseases using the left sidebar.")
+    st.caption("Tip: Select one or more diseases using the left sidebar.")
+    st.caption("Tip: With mouse Zoom (wheel) and pan (left-click-drag), double-click to reset.")
 
-
-def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, use_contw, facet_col_spacing, y_var1, y_var2):
-    """ 
-    render the landing page 
+def ui_render_basic_facet_plot_page(data, key):
     """
+    """
+    with st.sidebar:
+        # select via form
+        with st.form(key="disease_form0"):    
+            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
+            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
+                persist_state = "session", horizontal=True, 
+                format_func=lambda x: radio_labels[x],
+                )
+    
+            opt_disea = data['dis_abbrev'].unique().tolist()
+            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:6], key = key + "disease_form1")
+            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
 
-    fig_bar  = make_data_age_barplot(df_age, height)
-    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
+    # apply user selection upon user's confirmation
+    n_dis = len(sel_dis)
 
-    c0, c1 = st.columns([2,9], border =True)
-    with c0:
-        st.text(col_tit[0])
-        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key,  
-            config={
-                "displayModeBar": False,  # Hide toolbar
-                "scrollZoom": False,      # Disable scroll zoom
-            },
-        )
-    with c1:
-        st.text(col_tit[1])
-        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
+    if n_dis <= 0:
+        st.warning('Please select at least one disease', width = 350)
+        st.stop()
 
+
+    df_plot = data[data['dis_abbrev'].isin(sel_dis)]
+
+    fig_a = make_barplot_by_disease_dense_wrapped(x = df_plot, xvar = "date",  
+        outcome = selected_outcome, 
+        labels = ss.labels, show_x_grid = False, facet_labels = True)
+    
+    with st.container(border=True):
+        st.altair_chart(fig_a, theme="streamlit", width="stretch")
+
+    st.caption("Tip: Select one or more diseases using the left sidebar.")  
 
 # ---------------------------
-# plots
-
+# plots for ui_render_landing_page
 
 @st.cache_data(show_spinner="Creating plots")
 def make_data_age_barplot(df_plot, height):
-    """
-    df_plot : A data frame that has exactly one row per disease
-    and at least the columns 'dis_abbrev' and 'days_elapsed'
-    """
-    df_bar_plot = df_plot.sort_values('dis_abbrev', ascending=False)
-    labels = {"days_elapsed" :  "Data age [days]",}
-    fig_bar = px.bar(
-        data_frame=df_bar_plot,
-        x='days_elapsed',
-        y='dis_abbrev',
-        color='days_elapsed',
-        height=height,
-        orientation="h",
-        labels=labels,
-        color_continuous_scale='bluered',
-        range_color=[0, 150],  # fixed mapping: 0–365 days
-        )   
-    fig_bar.update_xaxes(range=[0, 200])
-    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True, title_text=None,)
-    fig_bar.update_xaxes(showline = True, linewidth=1.8, mirror=True, )
-    fig_bar.update_traces(width=0.5)
-    fig_bar.update_coloraxes(showscale=False)
-    fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
-    return fig_bar
+
+    df = df_plot.sort_values("dis_abbrev", ascending=False).copy()
+
+    chart = (
+        alt.Chart(df)
+        .mark_bar(size=16)
+        .encode(
+            x=alt.X(
+                "days_elapsed:Q",
+                title="Data age [days]",
+                scale=alt.Scale(domain=[0, 200], clamp=True),
+                axis=alt.Axis(
+                    domain=True,
+                    domainWidth=1.8,
+                    tickSize=5,
+                ),
+            ),
+            y=alt.Y(
+                "dis_abbrev:N",
+                title=None,
+                sort=alt.SortField(
+                    field="dis_abbrev",
+                    order="descending"
+                ),
+              
+            ),
+          
+            tooltip=[
+                "dis_abbrev:N",
+                "days_elapsed:Q",
+            ],
+        )
+        .properties(
+            width=30,
+            height=height*1.5
+        )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=2
+        )
+    )
+
+    return chart
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
@@ -205,7 +212,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     facet_width = max(100, int(total_width / n_cols))
     facet_height = max(50, int(total_height / n_rows))
 
-    # Approximate Plotly's relative facet spacing
+    # relative facet spacing
     spacing_px = max(5, int(facet_col_spacing * facet_width))
 
     # Main line chart
@@ -260,6 +267,8 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     )
 
 
+
+
     # Reference date
     ref_line = (
         alt.Chart()
@@ -269,7 +278,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         )
         .encode(
             x=alt.datum(pd.to_datetime(ss.ref_date)),
-            color=alt.value("green")
+            color=alt.value("#666A74")
         )
     )
 
@@ -278,8 +287,10 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         alt.Chart()
         .mark_text(
             text="Ref",
-            color="green",
-            fontSize=11,
+            color="#666A74",
+            font="Inter",
+            fontSize=12,
+            fontWeight="normal",
             align="center",
             dx=0,
             dy=-15
@@ -327,15 +338,16 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
             stroke="#888888",
             strokeWidth=2
         )
+        
     )
 
     return chart
 
-
-
+# ---------------------------
+# plots for ui_render_ma_resid_page
 
 @st.cache_data(show_spinner="Creating plots")
-def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
+def make_plot_smo(df_plot, y_var1, y_var2, labels):
     """
     Faceted time-series plots using Altair.
     One row per disease, two measures per panel.
@@ -425,6 +437,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
             height=150,
             width = 530
         )
+
     )
 
     # -----------------------------------------
@@ -454,13 +467,14 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
         .configure_view(
             stroke="#888888",
             strokeWidth=2
-        )
+        )   
+        .interactive(bind_y=False)   
     )
 
     return chart
 
 @st.cache_data(show_spinner="Creating plots")
-def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
+def make_lineplot_all_by_disease(x, xvar, col_var, outcome, labels, facet_labels):
     """
     Faceted time-series plots using Altair.
     One row per disease, coloured by col_var.
@@ -569,12 +583,14 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, fa
             stroke="#888888",
             strokeWidth=2
         )
+        # allow horiz zoom
+        .interactive(bind_y=False)   
     )
 
     return chart
 
 @st.cache_data(show_spinner="Creating plots")
-def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
+def make_plot_resid(df_wide, xvar, outcome, labels):
     """
     Faceted residual plots using Altair.
     One row per disease, with a horizontal zero reference line.
@@ -679,16 +695,18 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     .configure_axis(
         domain=False
     )
+    # allow horiz zoom
+    .interactive(bind_y=False)   
    
     )
 
     return chart
 
-
-
+# ---------------------------
+# plots for ui_render_basic_facet_plot_page
 
 @st.cache_data(show_spinner="Creating plots")
-def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
+def make_barplot_by_disease_dense_wrapped(x, xvar, outcome, labels, facet_labels, show_x_grid):
     """
     Bar plots by disease, wrapped into 3 columns.
     """
