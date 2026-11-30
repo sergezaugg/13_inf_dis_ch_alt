@@ -5,7 +5,6 @@
 
 import streamlit as st
 from streamlit import session_state as ss
-import plotly.express as px
 import altair as alt
 import pandas as pd 
 import numpy as np
@@ -19,17 +18,14 @@ def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, facet
     """
 
     fig_bar  = make_data_age_barplot(df_age, height)
+
     fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
 
     c0, c1 = st.columns([2,9], border =True)
     with c0:
         st.text(col_tit[0])
-        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key,  
-            config={
-                "displayModeBar": False,  # Hide toolbar
-                "scrollZoom": False,      # Disable scroll zoom
-            },
-        )
+        st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
+
     with c1:
         st.text(col_tit[1])
         st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
@@ -126,7 +122,6 @@ def ui_render_basic_facet_plot_page(data, key):
         labels = ss.labels, show_x_grid = False, facet_labels = True)
     
     with st.container(border=True):
-        # st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
         st.altair_chart(fig_a, theme="streamlit", width="stretch")
 
 
@@ -139,30 +134,51 @@ def ui_render_basic_facet_plot_page(data, key):
 
 @st.cache_data(show_spinner="Creating plots")
 def make_data_age_barplot(df_plot, height):
-    """
-    df_plot : A data frame that has exactly one row per disease
-    and at least the columns 'dis_abbrev' and 'days_elapsed'
-    """
-    df_bar_plot = df_plot.sort_values('dis_abbrev', ascending=False)
-    labels = {"days_elapsed" :  "Data age [days]",}
-    fig_bar = px.bar(
-        data_frame=df_bar_plot,
-        x='days_elapsed',
-        y='dis_abbrev',
-        color='days_elapsed',
-        height=height,
-        orientation="h",
-        labels=labels,
-        color_continuous_scale='bluered',
-        range_color=[0, 150],  # fixed mapping: 0–365 days
-        )   
-    fig_bar.update_xaxes(range=[0, 200])
-    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True, title_text=None,)
-    fig_bar.update_xaxes(showline = True, linewidth=1.8, mirror=True, )
-    fig_bar.update_traces(width=0.5)
-    fig_bar.update_coloraxes(showscale=False)
-    fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
-    return fig_bar
+
+    df = df_plot.sort_values("dis_abbrev", ascending=False).copy()
+
+    chart = (
+        alt.Chart(df)
+        .mark_bar(size=16)
+        .encode(
+            x=alt.X(
+                "days_elapsed:Q",
+                title="Data age [days]",
+                scale=alt.Scale(domain=[0, 200], clamp=True),
+                axis=alt.Axis(
+                    domain=True,
+                    domainWidth=1.8,
+                    tickSize=5,
+                ),
+            ),
+            y=alt.Y(
+                "dis_abbrev:N",
+                title=None,
+                sort=alt.SortField(
+                    field="dis_abbrev",
+                    order="descending"
+                ),
+              
+            ),
+          
+            tooltip=[
+                "dis_abbrev:N",
+                "days_elapsed:Q",
+            ],
+        )
+        .properties(
+            width=30,
+            height=height*1.5
+        )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=2
+        )
+    )
+
+    return chart
+
+
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
@@ -202,7 +218,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     facet_width = max(100, int(total_width / n_cols))
     facet_height = max(50, int(total_height / n_rows))
 
-    # Approximate Plotly's relative facet spacing
+    # relative facet spacing
     spacing_px = max(5, int(facet_col_spacing * facet_width))
 
     # Main line chart

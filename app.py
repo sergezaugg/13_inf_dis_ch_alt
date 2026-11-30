@@ -120,7 +120,7 @@ if "di_prep" not in ss:
         del st.session_state[key]
 
 # dev
-# data_pre_select.clear()
+data_pre_select.clear()
 # get_ma_based_trend.clear()
 # st.write(ss.df_months_all_concat)
 
