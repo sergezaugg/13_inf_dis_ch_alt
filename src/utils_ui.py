@@ -31,6 +31,12 @@ def ui_render_basic_facet_plot_page(data, key, plotfun):
 
     # apply user selection upon user's confirmation
     n_dis = len(sel_dis)
+
+    if n_dis <= 0:
+        st.warning('Please select at least one disease', width = 350)
+        st.stop()
+
+
     df_plot = data[data['dis_abbrev'].isin(sel_dis)]
 
     fig_a = plotfun(x = df_plot, xvar = "date",  n_facets = n_dis, outcome = selected_outcome, 
@@ -67,6 +73,11 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
         yvars = ["value", "value_ma", "value_residuals"]
 
     n_dis = len(sel_dis)
+
+    if n_dis <= 0:
+        st.warning('Please select at least one disease', width = 350)
+        st.stop()
+
     df_plot_wide = dat_wide[dat_wide['dis_abbrev'].isin(sel_dis)]
 
     # make plot with trend and data  
@@ -672,7 +683,6 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     )
 
     return chart
-
 
 
 
