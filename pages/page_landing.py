@@ -25,14 +25,14 @@ if selected_outcome == "Count":
 
 ui_render_landing_page(
     df_trend = ss.df_weeks_recent, df_age = ss.df_weeks_max_date, height = 150, width = 800, 
-    col_tit = ["Update status weekly data", "Weekly diseases-radar (Latest 6 month shown)"], use_contw = False, 
+    col_tit = ["Update status weekly data", "Weekly diseases-radar (Latest 6 month shown)"], 
     facet_col_spacing = 0.11, key = "w_",
     y_var1 = yvars[0], y_var2 = yvars[1],
 )
 
 ui_render_landing_page(
     df_trend = ss.df_months_recent, df_age = ss.df_months_max_date, height = 800, width = 800, 
-    col_tit = ["Update status monthly data", "Monthly diseases-radar (Latest 2 years shown)"], use_contw = True, 
+    col_tit = ["Update status monthly data", "Monthly diseases-radar (Latest 2 years shown)"], 
     facet_col_spacing = 0.05, key = "m_",
     y_var1 = yvars[0], y_var2 = yvars[1],
 )

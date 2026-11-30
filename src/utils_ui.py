@@ -13,46 +13,27 @@ import numpy as np
 # ---------------------------
 # ui elements  
 
-def ui_render_basic_facet_plot_page(data, key, plotfun):
+def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, facet_col_spacing, y_var1, y_var2):
+    """ 
+    render the landing page 
     """
-    """
-    with st.sidebar:
-        # select via form
-        with st.form(key="disease_form0"):    
-            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
-            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
-                persist_state = "session", horizontal=True, 
-                format_func=lambda x: radio_labels[x],
-                )
-    
-            opt_disea = data['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:6], key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
 
-    # apply user selection upon user's confirmation
-    n_dis = len(sel_dis)
+    fig_bar  = make_data_age_barplot(df_age, height)
+    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
 
-    if n_dis <= 0:
-        st.warning('Please select at least one disease', width = 350)
-        st.stop()
-
-
-    df_plot = data[data['dis_abbrev'].isin(sel_dis)]
-
-    fig_a = plotfun(x = df_plot, xvar = "date",  
-        outcome = selected_outcome, 
-        labels = ss.labels, show_x_grid = False, facet_labels = True)
-    
-    with st.container(border=True):
-        # st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
-        st.altair_chart(fig_a, theme="streamlit", width="stretch")
-
-
-
-
-    st.text("Tip: Select one or more diseases using the left sidebar.")  
-
-          
+    c0, c1 = st.columns([2,9], border =True)
+    with c0:
+        st.text(col_tit[0])
+        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key,  
+            config={
+                "displayModeBar": False,  # Hide toolbar
+                "scrollZoom": False,      # Disable scroll zoom
+            },
+        )
+    with c1:
+        st.text(col_tit[1])
+        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
+        
 def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     """
     """
@@ -114,32 +95,47 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
            
     st.text("Tip: Select one or more diseases using the left sidebar.")
 
-
-def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, use_contw, facet_col_spacing, y_var1, y_var2):
-    """ 
-    render the landing page 
+def ui_render_basic_facet_plot_page(data, key, plotfun):
     """
+    """
+    with st.sidebar:
+        # select via form
+        with st.form(key="disease_form0"):    
+            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
+            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
+                persist_state = "session", horizontal=True, 
+                format_func=lambda x: radio_labels[x],
+                )
+    
+            opt_disea = data['dis_abbrev'].unique().tolist()
+            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:6], key = key + "disease_form1")
+            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
 
-    fig_bar  = make_data_age_barplot(df_age, height)
-    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
+    # apply user selection upon user's confirmation
+    n_dis = len(sel_dis)
 
-    c0, c1 = st.columns([2,9], border =True)
-    with c0:
-        st.text(col_tit[0])
-        st.plotly_chart(fig_bar, use_container_width=False, key = "landing_barplot_" + key,  
-            config={
-                "displayModeBar": False,  # Hide toolbar
-                "scrollZoom": False,      # Disable scroll zoom
-            },
-        )
-    with c1:
-        st.text(col_tit[1])
-        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
+    if n_dis <= 0:
+        st.warning('Please select at least one disease', width = 350)
+        st.stop()
 
+
+    df_plot = data[data['dis_abbrev'].isin(sel_dis)]
+
+    fig_a = plotfun(x = df_plot, xvar = "date",  
+        outcome = selected_outcome, 
+        labels = ss.labels, show_x_grid = False, facet_labels = True)
+    
+    with st.container(border=True):
+        # st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
+        st.altair_chart(fig_a, theme="streamlit", width="stretch")
+
+
+
+
+    st.text("Tip: Select one or more diseases using the left sidebar.")  
 
 # ---------------------------
-# plots
-
+# plots for ui_render_landing_page
 
 @st.cache_data(show_spinner="Creating plots")
 def make_data_age_barplot(df_plot, height):
@@ -332,8 +328,8 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
 
     return chart
 
-
-
+# ---------------------------
+# plots for ui_render_ma_resid_page
 
 @st.cache_data(show_spinner="Creating plots")
 def make_plot_smo(df_plot, y_var1, y_var2, labels):
@@ -685,8 +681,8 @@ def make_plot_resid(df_wide, xvar, outcome, labels):
 
     return chart
 
-
-
+# ---------------------------
+# plots for ui_render_basic_facet_plot_page
 
 @st.cache_data(show_spinner="Creating plots")
 def make_barplot_by_disease_dense_wrapped(x, xvar, outcome, labels, facet_labels, show_x_grid):
