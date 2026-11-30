@@ -129,7 +129,7 @@ def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, use_c
 # plots
 
 @st.cache_data(show_spinner="Creating plots")
-def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, facet_labels, show_x_grid):
+def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
     """
     Faceted time-series plots using Altair.
     One row per disease, coloured by col_var.
@@ -139,9 +139,16 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
     # Prepare data
     # -----------------------------------------
 
-    x = x.sort_values(
-        ["disease", col_var, xvar]
-    ).copy()
+    x = x.sort_values(["disease", col_var, xvar]).copy()
+
+    # -----------------------------------------
+    # axis limits
+    # -----------------------------------------
+
+    x_min = x[xvar].min()
+    x_max = x[xvar].max()
+    margin = (x_max - x_min) * 0.03
+    x_domain = [x_min - margin, x_max + margin]
 
     # -----------------------------------------
     # Axis titles
@@ -167,32 +174,19 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
         .encode(
 
             x=alt.X(
-                f"{xvar}:T",
+                f"{xvar}:Q",
                 title=x_title,
-                axis=alt.Axis(
-                    grid=show_x_grid,
-                    gridOpacity=0.5,
-                    domain=False,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    ticks=True,
-                    labelFontSize=11,
-                    titleFontSize=14
-                )
+                scale=alt.Scale(domain=x_domain),
             ),
 
             y=alt.Y(
                 f"{outcome}:Q",
                 title=y_title,
-                scale=alt.Scale(domainMin=0),
-                axis=alt.Axis(
-                    grid=True,
-                    gridOpacity=0.5,
-                    domain=False,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    titleFontSize=14
-                )
+                scale=alt.Scale(
+                    # domainMin=0,
+                    zero=False,
+                    padding=10
+                ),
             ),
 
             color=alt.Color(
@@ -204,12 +198,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
                 "disease:N"
             ),
 
-            tooltip=[
-                alt.Tooltip("disease:N", title="Disease"),
-                alt.Tooltip(f"{xvar}:T", title=x_title),
-                alt.Tooltip(f"{col_var}:N", title=color_title),
-                alt.Tooltip(f"{outcome}:Q", title=y_title, format=".2f")
-            ]
+         
         )
         .properties(
             height=150,
@@ -252,6 +241,19 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
     )
 
     return chart
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -331,9 +333,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     # Prepare data
     # -----------------------------------------
 
-    df = df_wide[
-        ["disease", xvar, outcome]
-    ].copy()
+    df = df_wide[["disease", xvar, outcome]].copy()
 
     df[xvar] = pd.to_datetime(df[xvar])
 
@@ -346,10 +346,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
 
     margin = (x_max - x_min) * 0.03
 
-    x_domain = [
-        x_min - margin,
-        x_max + margin
-    ]
+    x_domain = [x_min - margin, x_max + margin]
 
     # -----------------------------------------
     # Residual time series
@@ -367,30 +364,18 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
                 f"{xvar}:T",
                 title=labels.get(xvar, xvar),
                 scale=alt.Scale(domain=x_domain),
-                axis=alt.Axis(
-                    grid=False,
-                    domain=False, # !!
-                    ticks=True,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    gridOpacity=0.5,
-                    labelFontSize=11,
-                    titleFontSize=14
-                )
+            
             ),
 
             y=alt.Y(
                 f"{outcome}:Q",
                 title=labels.get(outcome, outcome),
-                axis=alt.Axis(
-                    grid=False,
-                    domain=False, # !!
-                    ticks=True,
-                    gridOpacity=0.5,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    titleFontSize=14
-                )
+                scale=alt.Scale(
+                    # domainMin=0,
+                    zero=False,
+                    padding=10
+                ),
+              
             ),
 
             tooltip=[
@@ -484,10 +469,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
 
     margin = (x_max - x_min) * 0.03
 
-    x_domain = [
-        x_min - margin,
-        x_max + margin
-    ]
+    x_domain = [x_min - margin, x_max + margin]
 
     # -----------------------------------------
     # Scatter / line chart
@@ -504,15 +486,6 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                 "date:T",
                 title=labels.get("date", "Date"),
                 scale=alt.Scale(domain=x_domain),
-                axis=alt.Axis(
-                    grid=False,
-                    domain=False,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    ticks=True,
-                    labelFontSize=11,
-                    titleFontSize=14
-                )
             ),
 
             y=alt.Y(
@@ -521,17 +494,11 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                     new_outcome_name,
                     labels.get(y_var1, None)
                 ),
-                scale=alt.Scale(domainMin=0),
-                axis=alt.Axis(
-                    grid=True,
-                    domain=False,
-                    domainWidth=1.8,
-                    tickWidth=1.8,
-                    ticks=True,
-                    gridOpacity=0.5,
-                    labelFontSize=11,
-                    titleFontSize=14
-                )
+                scale=alt.Scale(
+                    # domainMin=0,
+                    zero=False,
+                    padding=10
+                ),
             ),
 
             color=alt.Color(
@@ -539,7 +506,6 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                 title=None,
                 scale=alt.Scale(
                     domain=[y_var1, y_var2],
-                    # range=[colrs[1], colrs[2]]
                 ),
                 legend=None
             ),
