@@ -1,6 +1,5 @@
-
 # ----------------------------------------
-# Interactive Guide to ML Performance Metrics
+# Swiss Infectious Disease Explorer
 # Author: Serge Zaugg
 # ----------------------------------------
 
