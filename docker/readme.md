@@ -14,7 +14,11 @@ docker build            -t inf-dis-ch:v0.0.0 -f docker/v2/Dockerfile .
 
 ### 2.1 Creates container from image and start
 ```
-docker run -d -p 50111:8501 --name infdis-ch-cont inf-dis-ch:v0.0.0
+# specify a MAINTENANCE_CODE if you want to use the 'maintenance page'
+docker run -d -p 50112:8501 --name infdis-ch-cont -e MAINTENANCE_CODE="your-secret-here"   inf-dis-ch:v0.0.0
+
+# specify API_BASE_URL (facultative - only if url would change)
+docker run -d -p 50113:8501 --name infdis-ch-cont -e MAINTENANCE_CODE="your-secret-here" -e API_BASE_URL="https://api.idd.bag.admin.ch/api/v1"    inf-dis-ch:v0.0.0
 ```
 ### 2.2 Local check/usage in browser 
 http://localhost:50111  
