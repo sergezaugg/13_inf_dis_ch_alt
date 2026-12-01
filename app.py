@@ -129,9 +129,11 @@ if "di_prep" not in ss:
 
 # spec to exclude key of forms (which have their own Widget state management)
 my_list = list(st.session_state.keys())
-my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form1")]
-my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form1")]
-my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form1")]
+
+# nope! this disrupts widget statefullness
+# my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form1")]
+# my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form1")]
+# my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form1")]
 
 my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form2")]
