@@ -162,7 +162,8 @@ with st.sidebar:
     st.divider()
    
 # pages 
-p01 = st.Page("pages/page_landing.py", title="Epi-Radar", default=True)
+p99 = st.Page("pages/page_data_age.py", title="Data Age", default=True)
+p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar")
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
 p03 = st.Page("pages/page_monthly.py", title="Monthly History")
 p04 = st.Page("pages/page_yearly.py", title="Yearly History")
@@ -171,7 +172,7 @@ p06 = st.Page("pages/page_about.py", title="About", visibility="hidden")
 p07 = st.Page("pages/page_methods.py", title="Methods")
 p08 = st.Page("pages/page_disclaimer.py", title="Disclaimer", visibility="hidden")
 p09 = st.Page("pages/page_maintenance.py", title="Maintenance", visibility="hidden")
-p99 = st.Page("pages/page_cards.py", title="test")
+
 
 with st.sidebar:
     st.page_link(p06, label="About", icon=":material/menu_book:", use_container_width=True)
@@ -181,7 +182,7 @@ with st.sidebar:
     st.divider()
 
 # navigation
-pg = st.navigation([p01, p02, p03, p04, p05, p06, p07, p08, p09, p99], position = "top")
+pg = st.navigation([p01, p99, p02, p03, p04, p05, p06, p07, p08, p09], position = "top")
 
 # execute pages code 
 pg.run()

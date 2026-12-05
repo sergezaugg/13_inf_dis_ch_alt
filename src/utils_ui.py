@@ -12,24 +12,20 @@ import numpy as np
 # ---------------------------
 # ui elements  
 
-def ui_render_landing_page(df_trend, df_age, key, height , width, col_tit, facet_col_spacing, y_var1, y_var2):
-    """ 
-    render the landing page 
-    """
-
-    fig_bar  = make_data_age_barplot(df_age, height)
-
-    fig_grid = make_mini_trend_plot_grid(df_trend, height, 0.95*width, facet_col_spacing, y_var1, y_var2)
-
-    c0, c1 = st.columns([2,9], border =True)
-    with c0:
-        st.text(col_tit[0])
+def ui_render_landing_page(df_age, key, height_fig, height_cont, col_tit):
+    fig_bar  = make_data_age_barplot(df_age, height_fig)
+    st.text(col_tit[0])
+    with st.container(height=height_cont, border=True):
         st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
 
-    with c1:
-        st.text(col_tit[1])
-        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
-        
+   
+
+
+
+
+
+
+
 def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     """
     """
@@ -154,6 +150,10 @@ def make_data_age_barplot(df_plot, height):
                     field="dis_abbrev",
                     order="descending"
                 ),
+                    scale=alt.Scale(
+                    paddingInner=0.05,
+                    paddingOuter=0.02
+                )
               
             ),
           
@@ -173,6 +173,15 @@ def make_data_age_barplot(df_plot, height):
     )
 
     return chart
+
+
+
+
+
+
+
+
+
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
@@ -849,7 +858,7 @@ def make_barplot_by_disease_dense_wrapped(x, xvar, outcome, labels, facet_labels
 
     chart = (
         alt.Chart(x)
-        .mark_bar(size=10)
+        .mark_bar(size=8)
         .encode(
 
             x=alt.X(
