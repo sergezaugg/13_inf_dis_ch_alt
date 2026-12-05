@@ -2,15 +2,11 @@
 font = "sans serif"
 baseRadius = "large"
 
-# Default theme: Dark
-#base = "dark"
-
 # ---------------------------------
 # Warm Sandstone Gold - Light theme
 # ---------------------------------
 
 [theme.light]
-#base = "light"
 primaryColor = "#DAA520"
 backgroundColor = "#F7F3EA"
 secondaryBackgroundColor = "#EAE1D2"
@@ -28,13 +24,11 @@ chartCategoricalColors = [
     "#A66E65"
 ]
 
-
 # ---------------------------------
 # Dark theme
 # ---------------------------------
 
 [theme.dark]
-#base = "dark"
 primaryColor = "#23a7e4"
 backgroundColor = "#000000"
 secondaryBackgroundColor = "#151923"
