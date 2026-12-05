@@ -4,38 +4,13 @@ import numpy as np
 import pandas as pd
 import altair as alt
 from streamlit import session_state as ss
-
-from src.utils_ui import make_mini_trend_single_plot
-
-# helper function 
-def add_vert_caption(text, height):
-    st.markdown(
-    f"""
-        <div style="
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #888888;
-            font-size: 11px;
-            height: {height}px;
-            width: 15px;
-            margin: auto;
-            font-size: 15px;
-        ">
-            {text}    
-        </div>
-    """,
-    unsafe_allow_html=True
-    )
+from src.utils_ui import make_mini_trend_single_plot, add_vert_caption
 
 
 with st.sidebar:
     st.markdown("""
-    :primary[Summary:] Past 6 months of diseases with weekly data (Upper panel)
-    and past 2 years of diseases with monthly data (Lower panel).  
+    :primary[Summary:] Overview diseases with weekly data (Upper panel)
+    and monthly data (Lower panel).  
     """)
 
 with st.sidebar:

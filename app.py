@@ -129,12 +129,6 @@ if "di_prep" not in ss:
 
 # spec to exclude key of forms (which have their own Widget state management)
 my_list = list(st.session_state.keys())
-
-# nope! this disrupts widget statefullness
-# my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form1")]
-# my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form1")]
-# my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form1")]
-
 my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form2")]
@@ -162,7 +156,6 @@ with st.sidebar:
     st.divider()
    
 # pages 
-# p99 = st.Page("pages/page_data_age.py", title="Data Age")
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
 p03 = st.Page("pages/page_monthly.py", title="Monthly History")
@@ -172,7 +165,6 @@ p06 = st.Page("pages/page_about.py", title="About", visibility="hidden")
 p07 = st.Page("pages/page_methods.py", title="Methods")
 p08 = st.Page("pages/page_disclaimer.py", title="Disclaimer", visibility="hidden")
 p09 = st.Page("pages/page_maintenance.py", title="Maintenance", visibility="hidden")
-
 
 with st.sidebar:
     st.page_link(p06, label="About", icon=":material/menu_book:", use_container_width=True)

@@ -9,22 +9,32 @@ import altair as alt
 import pandas as pd 
 import numpy as np
 
+# helper function 
+def add_vert_caption(text, height):
+    st.markdown(
+    f"""
+        <div style="
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #888888;
+            font-size: 11px;
+            height: {height}px;
+            width: 15px;
+            margin: auto;
+            font-size: 15px;
+        ">
+            {text}    
+        </div>
+    """,
+    unsafe_allow_html=True
+    )
+
 # ---------------------------
 # ui elements  
-
-# def ui_render_landing_page(df_age, key, height_fig, height_cont, col_tit):
-#     fig_bar  = make_data_age_barplot(df_age, height_fig)
-#     st.text(col_tit[0])
-#     with st.container(height=height_cont, border=True):
-#         st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
-
-   
-
-
-
-
-
-
 
 def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     """
@@ -120,68 +130,6 @@ def ui_render_basic_facet_plot_page(data, key):
         st.altair_chart(fig_a, theme="streamlit", width="stretch")
 
     st.caption("Tip: Select one or more diseases using the left sidebar.")  
-
-# ---------------------------
-# plots for ui_render_landing_page
-
-# @st.cache_data(show_spinner="Creating plots")
-# def make_data_age_barplot(df_plot, height):
-
-#     df = df_plot.sort_values("dis_abbrev", ascending=False).copy()
-
-#     chart = (
-#         alt.Chart(df)
-#         .mark_bar(size=16)
-#         .encode(
-#             x=alt.X(
-#                 "days_elapsed:Q",
-#                 title="Data age [days]",
-#                 scale=alt.Scale(domain=[0, 200], clamp=True),
-#                 axis=alt.Axis(
-#                     domain=True,
-#                     domainWidth=1.8,
-#                     tickSize=5,
-#                 ),
-#             ),
-#             y=alt.Y(
-#                 "dis_abbrev:N",
-#                 title=None,
-#                 sort=alt.SortField(
-#                     field="dis_abbrev",
-#                     order="descending"
-#                 ),
-#                     scale=alt.Scale(
-#                     paddingInner=0.05,
-#                     paddingOuter=0.02
-#                 )
-              
-#             ),
-          
-#             tooltip=[
-#                 "dis_abbrev:N",
-#                 "days_elapsed:Q",
-#             ],
-#         )
-#         .properties(
-#             width=30,
-#             height=height*1.5
-#         )
-#         .configure_view(
-#             stroke="#888888",
-#             strokeWidth=2
-#         )
-#     )
-
-#     return chart
-
-
-
-
-
-
-
-
-
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
@@ -352,8 +300,6 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
 
     return chart
 
-
-
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
    
@@ -473,7 +419,6 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
     )
 
     return chart
-
 
 
 # ---------------------------
