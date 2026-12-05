@@ -23,7 +23,7 @@ if selected_outcome == "Count":
     yvars = ["value", "value_ma"]
 
 ui_render_landing_page(
-    df_trend = ss.df_weeks_recent, df_age = ss.df_weeks_max_date, height = 150, width = 800, 
+    df_trend = ss.df_weeks_recent, df_age = ss.df_weeks_max_date, height = 130, width = 1700, 
     col_tit = ["Update status weekly data", "Weekly diseases-radar (Latest 6 month shown)"], 
     facet_col_spacing = 0.11, key = "w_",
     y_var1 = yvars[0], y_var2 = yvars[1],
