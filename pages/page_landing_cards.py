@@ -9,9 +9,6 @@ from src.utils_ui import make_mini_trend_single_plot
 
 st.set_page_config(layout="wide")
 
-# yvars = ["value", "value_ma"]
-
-
 with st.sidebar:
     st.markdown("""
     :primary[Summary:] Past 6 months of diseases with weekly data (Upper panel)
