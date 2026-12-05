@@ -21,8 +21,8 @@ css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 
 # beta info top-left, v & (c) info bottom-left, logo
-st.html("""<div class="beta-info">BETA</div>""")
-st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v0.9.7  -  © 2026 Serge Zaugg</div>""")
+# st.html("""<div class="beta-info">BETA</div>""")
+st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v0.9.8  -  © 2026 Serge Zaugg</div>""")
 st.logo(image='pics/z_logo_gold.png', size="large", link="https://github.com/sergezaugg")
 pd.set_option('display.max_rows', 500)
 
@@ -129,12 +129,6 @@ if "di_prep" not in ss:
 
 # spec to exclude key of forms (which have their own Widget state management)
 my_list = list(st.session_state.keys())
-
-# nope! this disrupts widget statefullness
-# my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form1")]
-# my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form1")]
-# my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form1")]
-
 my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form2")]
@@ -162,7 +156,6 @@ with st.sidebar:
     st.divider()
    
 # pages 
-p99 = st.Page("pages/page_data_age.py", title="Data Age")
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
 p03 = st.Page("pages/page_monthly.py", title="Monthly History")
@@ -173,7 +166,6 @@ p07 = st.Page("pages/page_methods.py", title="Methods")
 p08 = st.Page("pages/page_disclaimer.py", title="Disclaimer", visibility="hidden")
 p09 = st.Page("pages/page_maintenance.py", title="Maintenance", visibility="hidden")
 
-
 with st.sidebar:
     st.page_link(p06, label="About", icon=":material/menu_book:", use_container_width=True)
     st.page_link(p08, label="Disclaimer", icon=":material/info:", use_container_width=True)
@@ -182,7 +174,7 @@ with st.sidebar:
     st.divider()
 
 # navigation
-pg = st.navigation([p01, p99, p02, p03, p04, p05, p06, p07, p08, p09], position = "top")
+pg = st.navigation([p01, p02, p03, p04, p05, p06, p07, p08, p09], position = "top")
 
 # execute pages code 
 pg.run()
