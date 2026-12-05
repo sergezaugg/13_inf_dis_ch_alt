@@ -220,9 +220,13 @@ def get_overview_df():
     b['temporal_type'] = "Yes"
     c['temporal_type'] = "Yes"
 
-    a.rename(columns={"temporal_type": "weekly"}, inplace=True)
-    b.rename(columns={"temporal_type": "monthly"}, inplace=True)
-    c.rename(columns={"temporal_type": "yearly"}, inplace=True)
+    # a.rename(columns={"temporal_type": "weekly"}, inplace=True)
+    # b.rename(columns={"temporal_type": "monthly"}, inplace=True)
+    # c.rename(columns={"temporal_type": "yearly"}, inplace=True)
+
+    a = a.rename(columns={"temporal_type": "weekly"})
+    b = b.rename(columns={"temporal_type": "monthly"})
+    c = c.rename(columns={"temporal_type": "yearly"})
 
     a = a.drop(columns=[0], errors="ignore")
     b = b.drop(columns=[0], errors="ignore")

@@ -1,12 +1,10 @@
 # Swiss Infectious Disease Explorer
 
-
 [![Python package tests](https://github.com/sergezaugg/13_inf_dis_ch_alt/actions/workflows/streamlit_smoke_test.yml/badge.svg)](https://github.com/sergezaugg/13_inf_dis_ch_alt/actions/workflows/streamlit_smoke_test.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 [![GitHub tag](https://img.shields.io/github/v/tag/sergezaugg/13_inf_dis_ch_alt)](https://github.com/sergezaugg/13_inf_dis_ch_alt/tags)
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://swiss-inf-dis-explorer.streamlit.app/)
-
 
 
 ### Features
