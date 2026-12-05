@@ -343,6 +343,130 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
 
     return chart
 
+
+
+@st.cache_data(show_spinner="Creating plots")
+def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
+   
+    # Keep only required variables
+    df_plot = df_plot[["disease", "date", y_var1, y_var2]].copy()
+
+    # Reshape to long format
+    df_plot = df_plot.melt(
+        id_vars=["disease", "date"],
+        value_vars=[y_var1, y_var2],
+        var_name="measure",
+        value_name="resp_var"
+    )
+
+    # Rename measures for the legend
+    df_plot["measure"] = df_plot["measure"].map({
+        y_var1: "Data",
+        y_var2: "Trend"
+    })
+
+    y_max = df_plot["resp_var"].max() * 1.2
+
+    # Main line chart
+    lines = (
+        alt.Chart()
+        .mark_line(strokeWidth=3)
+        .encode(
+            x=alt.X(
+                "date:T",
+                title=None,
+                axis=alt.Axis(
+                    grid=False,
+                    labels=False,
+                    ticks=True,
+                    domain=False,
+                    # minExtent=50,
+                    # maxExtent=50
+                )
+           
+            ),
+            y=alt.Y(
+                "resp_var:Q",
+                title=None,
+                scale=alt.Scale(zero=True, domainMax=y_max),
+                axis=alt.Axis(
+                    grid=False,
+                    labels=True,
+                    ticks=True,
+                    domain=False,
+                    minExtent=30,
+                    maxExtent=30
+                )
+            ),
+            color=alt.Color(
+                "measure:N",
+                scale=alt.Scale(domain=["Data", "Trend"],),
+                legend=None
+            ),
+            tooltip=[
+                alt.Tooltip("disease:N"),
+                alt.Tooltip("date:T"),
+                alt.Tooltip("measure:N"),
+                alt.Tooltip("resp_var:Q", format=".2f")
+            ]
+        )
+    )
+
+    # Reference date
+    ref_line = (
+        alt.Chart()
+        .mark_rule(
+            strokeWidth=1,
+            strokeDash=[3, 3]
+        )
+        .encode(
+            x=alt.datum(pd.to_datetime(ss.ref_date)),
+            color=alt.value("#666A74")
+        )
+    )
+
+    # Layer and facet
+    chart = (
+        alt.layer(
+            lines,
+            ref_line,
+            data=df_plot
+        )
+         .properties(
+            width=width,
+            height=height,
+            title=alt.TitleParams(
+                text=tit,
+                anchor="middle",
+                fontSize=14,
+                offset=5
+                ))
+        .configure(
+                axis=alt.Axis(
+                    labelPadding=2,
+                    titlePadding=2,
+                    tickSize=2
+                ),
+                padding={
+                    "left": 0,
+                    "right": 0,
+                    "top": 0,
+                    "bottom": 0
+                },
+                # background="#C23232"
+            )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=1.2
+        )
+       
+        
+    )
+
+    return chart
+
+
+
 # ---------------------------
 # plots for ui_render_ma_resid_page
 
