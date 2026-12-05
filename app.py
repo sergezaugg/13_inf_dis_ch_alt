@@ -162,8 +162,8 @@ with st.sidebar:
     st.divider()
    
 # pages 
-p99 = st.Page("pages/page_data_age.py", title="Data Age", default=True)
-p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar")
+p99 = st.Page("pages/page_data_age.py", title="Data Age")
+p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
 p03 = st.Page("pages/page_monthly.py", title="Monthly History")
 p04 = st.Page("pages/page_yearly.py", title="Yearly History")
