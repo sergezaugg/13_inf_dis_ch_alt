@@ -162,7 +162,7 @@ with st.sidebar:
     st.divider()
    
 # pages 
-p99 = st.Page("pages/page_data_age.py", title="Data Age")
+# p99 = st.Page("pages/page_data_age.py", title="Data Age")
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
 p03 = st.Page("pages/page_monthly.py", title="Monthly History")
@@ -182,7 +182,7 @@ with st.sidebar:
     st.divider()
 
 # navigation
-pg = st.navigation([p01, p99, p02, p03, p04, p05, p06, p07, p08, p09], position = "top")
+pg = st.navigation([p01, p02, p03, p04, p05, p06, p07, p08, p09], position = "top")
 
 # execute pages code 
 pg.run()

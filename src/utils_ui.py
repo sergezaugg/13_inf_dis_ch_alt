@@ -12,11 +12,11 @@ import numpy as np
 # ---------------------------
 # ui elements  
 
-def ui_render_landing_page(df_age, key, height_fig, height_cont, col_tit):
-    fig_bar  = make_data_age_barplot(df_age, height_fig)
-    st.text(col_tit[0])
-    with st.container(height=height_cont, border=True):
-        st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
+# def ui_render_landing_page(df_age, key, height_fig, height_cont, col_tit):
+#     fig_bar  = make_data_age_barplot(df_age, height_fig)
+#     st.text(col_tit[0])
+#     with st.container(height=height_cont, border=True):
+#         st.altair_chart(fig_bar, theme="streamlit", width="stretch",  key = "landing_barplot_" + key,  )
 
    
 
@@ -124,55 +124,55 @@ def ui_render_basic_facet_plot_page(data, key):
 # ---------------------------
 # plots for ui_render_landing_page
 
-@st.cache_data(show_spinner="Creating plots")
-def make_data_age_barplot(df_plot, height):
+# @st.cache_data(show_spinner="Creating plots")
+# def make_data_age_barplot(df_plot, height):
 
-    df = df_plot.sort_values("dis_abbrev", ascending=False).copy()
+#     df = df_plot.sort_values("dis_abbrev", ascending=False).copy()
 
-    chart = (
-        alt.Chart(df)
-        .mark_bar(size=16)
-        .encode(
-            x=alt.X(
-                "days_elapsed:Q",
-                title="Data age [days]",
-                scale=alt.Scale(domain=[0, 200], clamp=True),
-                axis=alt.Axis(
-                    domain=True,
-                    domainWidth=1.8,
-                    tickSize=5,
-                ),
-            ),
-            y=alt.Y(
-                "dis_abbrev:N",
-                title=None,
-                sort=alt.SortField(
-                    field="dis_abbrev",
-                    order="descending"
-                ),
-                    scale=alt.Scale(
-                    paddingInner=0.05,
-                    paddingOuter=0.02
-                )
+#     chart = (
+#         alt.Chart(df)
+#         .mark_bar(size=16)
+#         .encode(
+#             x=alt.X(
+#                 "days_elapsed:Q",
+#                 title="Data age [days]",
+#                 scale=alt.Scale(domain=[0, 200], clamp=True),
+#                 axis=alt.Axis(
+#                     domain=True,
+#                     domainWidth=1.8,
+#                     tickSize=5,
+#                 ),
+#             ),
+#             y=alt.Y(
+#                 "dis_abbrev:N",
+#                 title=None,
+#                 sort=alt.SortField(
+#                     field="dis_abbrev",
+#                     order="descending"
+#                 ),
+#                     scale=alt.Scale(
+#                     paddingInner=0.05,
+#                     paddingOuter=0.02
+#                 )
               
-            ),
+#             ),
           
-            tooltip=[
-                "dis_abbrev:N",
-                "days_elapsed:Q",
-            ],
-        )
-        .properties(
-            width=30,
-            height=height*1.5
-        )
-        .configure_view(
-            stroke="#888888",
-            strokeWidth=2
-        )
-    )
+#             tooltip=[
+#                 "dis_abbrev:N",
+#                 "days_elapsed:Q",
+#             ],
+#         )
+#         .properties(
+#             width=30,
+#             height=height*1.5
+#         )
+#         .configure_view(
+#             stroke="#888888",
+#             strokeWidth=2
+#         )
+#     )
 
-    return chart
+#     return chart
 
 
 
