@@ -5,6 +5,7 @@
 #--------------------
 
 from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 # Project root (one level above tests/)
