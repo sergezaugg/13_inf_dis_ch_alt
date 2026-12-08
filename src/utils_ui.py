@@ -3,11 +3,12 @@
 # Description : define big UI elements plot rendering code here 
 #--------------------
 
+import altair as alt
+import numpy as np
+import pandas as pd
 import streamlit as st
 from streamlit import session_state as ss
-import altair as alt
-import pandas as pd 
-import numpy as np
+
 
 # helper function 
 def add_vert_caption(text, height):

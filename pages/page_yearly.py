@@ -1,11 +1,12 @@
-#--------------------             
+# --------------------
 # Author : Serge Zaugg
-# Description : Visualize yearly data 
-#--------------------
+# Description : Visualize yearly data
+# --------------------
 
-from streamlit import session_state as ss
-from src.utils_ui import ui_render_basic_facet_plot_page
 import streamlit as st
+from streamlit import session_state as ss
+
+from src.utils_ui import ui_render_basic_facet_plot_page
 
 with st.sidebar:
     st.markdown("""
@@ -14,9 +15,6 @@ with st.sidebar:
 
 with st.spinner("Rendering plots"):
     ui_render_basic_facet_plot_page(
-        data = ss.df_years_all_concat, 
-        key = "ui_trace_y_", 
-        )
-
-
-
+        data=ss.df_years_all_concat,
+        key="ui_trace_y_",
+    )
