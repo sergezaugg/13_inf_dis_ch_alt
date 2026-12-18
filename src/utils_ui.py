@@ -326,7 +326,7 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
     # Main line chart
     lines = (
         alt.Chart()
-        .mark_line(strokeWidth=3)
+        .mark_line(strokeWidth=1.5)
         .encode(
             x=alt.X(
                 "date:T",

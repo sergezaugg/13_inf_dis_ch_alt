@@ -80,7 +80,7 @@ for dis_name, df_disease in df_plot.groupby("disease"):
 
 st.text("Monthly diseases-radar (Latest 2 years shown)")
 
-with st.container(height=459, border=True):
+with st.container(height=459, border=False):
     grid = st.grid(
         columns=5,
         gap="xsmall",
