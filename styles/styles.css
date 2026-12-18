@@ -1,14 +1,11 @@
 /* ============================================================
-   Author      : Serge Zaugg
-   Description : Global styles affecting all Streamlit pages
-   ============================================================ */
-
-
-
+Author      : Serge Zaugg
+Description : Global styles affecting all Streamlit pages
+============================================================ */
 
 /* ------------------------------------------------------------
-   1. Main content container
-   ------------------------------------------------------------ */
+1. Main content container
+------------------------------------------------------------ */
 
 .block-container {
     max-width: 1500px;
@@ -18,8 +15,8 @@
 }
 
 /* ------------------------------------------------------------
-   2. Divider spacing
-   ------------------------------------------------------------ */
+2. Divider spacing
+------------------------------------------------------------ */
 
 div[data-testid="stElementContainer"]:has(
     [data-testid="stMarkdownContainer"] hr
@@ -29,8 +26,8 @@ div[data-testid="stElementContainer"]:has(
 }
 
 /* ------------------------------------------------------------
-   3. Main content area
-   ------------------------------------------------------------ */
+3. Main content area
+------------------------------------------------------------ */
 
 [data-testid="stMainBlockContainer"] {
     padding-top: 3rem;
@@ -38,8 +35,8 @@ div[data-testid="stElementContainer"]:has(
 }
 
 /* ------------------------------------------------------------
-   4. Header / navigation bar
-   ------------------------------------------------------------ */
+4. Header / navigation bar
+------------------------------------------------------------ */
 
 /* Header height */
 [data-testid="stHeader"] {
@@ -63,7 +60,6 @@ div[data-testid="stElementContainer"]:has(
     white-space: nowrap !important;
 }
 
-
 /* ------------------------------------------------------------
    5. Application label / copyright notice
    ------------------------------------------------------------ */
@@ -72,11 +68,8 @@ div[data-testid="stElementContainer"]:has(
     position: fixed;
     bottom: 15px;
     left: 20px;
-
-    color: #9CA3AF;
     font-size: 15px;
     line-height: 1.4;
-
     z-index: 999999;
     pointer-events: none;
 }
@@ -86,7 +79,7 @@ div[data-testid="stElementContainer"]:has(
    Beta notice
 ========================= */
 
-.beta-info {
+/* .beta-info {
     position: fixed;
     top: 50px;
     left: 20px;
@@ -96,4 +89,4 @@ div[data-testid="stElementContainer"]:has(
     z-index: 999999;
     pointer-events: none;
 }
-
+ */

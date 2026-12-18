@@ -1,11 +1,8 @@
 [theme]
 font = "sans serif"
-baseRadius = "large"
+baseRadius = "medium"
 
-# ---------------------------------
-# Warm Sandstone Gold - Light theme
-# ---------------------------------
-
+# Light theme
 [theme.light]
 primaryColor = "#DAA520"
 backgroundColor = "#F7F3EA"
@@ -18,32 +15,21 @@ chartCategoricalColors = [
     "#f5440e",
     "#C47A5A",
     "#7B91AC",
-    "#A58AAB",
-    "#C5A64A",
-    "#668F91",
-    "#A66E65"
 ]
 
-# ---------------------------------
 # Dark theme
-# ---------------------------------
-
 [theme.dark]
-primaryColor = "#23a7e4"
+primaryColor = "#DAA520"
 backgroundColor = "#000000"
-secondaryBackgroundColor = "#151923"
-textColor = "#DDE3EA"
-linkColor = "#65BDF0"
-borderColor = "#3B3F4A"
+secondaryBackgroundColor = "#18110d"
+textColor = "#f1efeb"
+linkColor = "#C5A64A"
+borderColor = "#3f392f"
 chartCategoricalColors = [
-    "#23A7E4",
+    "#DAA520",
     "#f5440e",
     "#8AB17D",
     "#E76F51",
-    "#B39DDB",
-    "#E9C46A",
-    "#64B5A6",
-    "#F48FB1"
 ]
 
 
