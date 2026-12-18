@@ -29,7 +29,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
     page_title="SID-Explorer",
-    page_icon="pics/z_logo_blue.png",
+    page_icon="pics/z_logo_gold.png",
 )
 
 # load styles

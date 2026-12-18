@@ -9,6 +9,33 @@ import pandas as pd
 import streamlit as st
 from streamlit import session_state as ss
 
+# @alt.theme.register("my_theme", enable=True)
+# def my_theme():
+#     return alt.theme.ThemeConfig(
+#         config={
+#             "axis": {
+#                 "labelColor": "#e424ba",
+#                 "titleColor": "#91c713",
+#                 "domainColor": "#85745c",
+#                 "tickColor": "#85745c",
+#             },
+#             "header": {
+#                 "labelColor": "#c28c1f",
+#                 "titleColor": "#13D1D1",
+#             },
+#             "legend": {
+#                 "labelColor": "#B83C3C",
+#                 "titleColor": "#6C0879",
+#             },
+#             "title": {
+#                 "color": "#865f0f",
+#             },
+#               "view": {
+#                 "stroke": "#85745c",
+#                 "strokeWidth": 1,
+#             }
+#         }
+#     )
 
 # helper function 
 def add_vert_caption(text, height):
@@ -613,14 +640,15 @@ def make_lineplot_all_by_disease(x, xvar, col_var, outcome, labels, facet_labels
                 ),
             ),
 
-            color=alt.Color(
-                f"{col_var}:N",
-                title=color_title
-            ),
+            # color=alt.Color(
+            #     f"{col_var}:N",
+            #     title=color_title
+            # ),
 
-            detail=alt.Detail(
-                "disease:N"
-            ),
+            detail=[
+                alt.Detail("disease:N"),
+                alt.Detail(f"{col_var}:N")
+            ]
 
          
         )
