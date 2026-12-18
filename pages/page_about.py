@@ -28,6 +28,5 @@ with col_aa:
     with st.container(border=True):
         st.markdown("""   
         ### Author
-        Created by: :primary[[Serge Zaugg](https://www.linkedin.com/in/dkifh34rtn345eb5fhrthdbgf45/)]     
-        GitHub: :primary[[Pollito-ML](https://github.com/sergezaugg)]
+        Created by: :primary[[Serge Zaugg](https://github.com/sergezaugg)]
         """)
