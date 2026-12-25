@@ -37,7 +37,7 @@ css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 
 st.html(
-    """<div class="app-label">Swiss Infectious Disease Explorer<br>v0.9.9  -  © 2026 Serge Zaugg</div>"""
+    """<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.0  -  © 2026 Serge Zaugg</div>"""
 )
 st.logo(
     image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg"
@@ -60,7 +60,7 @@ if "di_prep" not in ss:
     # params for trend computation weekly
     ss.wsiz_med_w = 7
     ss.wsiz_mea_w = 5
-    ss.n_extrap_w = 3
+    ss.n_extrap_w = 2
     # define labels used in multiple pages
     ss.labels = {
         "value": "Cases count",

@@ -41,6 +41,8 @@ for dis_name, df_disease in df_plot.groupby("disease"):
         y_var1=yvars[0],
         y_var2=yvars[1],
         tit=dis_name,
+        show_points = True,
+        show_trend = False,
     )
     latest_date = df_disease["date"].max()
     plots.append([dis_name, plt, latest_date])
@@ -74,6 +76,8 @@ for dis_name, df_disease in df_plot.groupby("disease"):
         y_var1=yvars[0],
         y_var2=yvars[1],
         tit=dis_name,
+        show_points = False,
+        show_trend = False,
     )
     latest_date = df_disease["date"].max()
     plots.append([dis_name, plt, latest_date])

@@ -9,34 +9,6 @@ import pandas as pd
 import streamlit as st
 from streamlit import session_state as ss
 
-# @alt.theme.register("my_theme", enable=True)
-# def my_theme():
-#     return alt.theme.ThemeConfig(
-#         config={
-#             "axis": {
-#                 "labelColor": "#e424ba",
-#                 "titleColor": "#91c713",
-#                 "domainColor": "#85745c",
-#                 "tickColor": "#85745c",
-#             },
-#             "header": {
-#                 "labelColor": "#c28c1f",
-#                 "titleColor": "#13D1D1",
-#             },
-#             "legend": {
-#                 "labelColor": "#B83C3C",
-#                 "titleColor": "#6C0879",
-#             },
-#             "title": {
-#                 "color": "#865f0f",
-#             },
-#               "view": {
-#                 "stroke": "#85745c",
-#                 "strokeWidth": 1,
-#             }
-#         }
-#     )
-
 # helper function 
 def add_vert_caption(text, height):
     st.markdown(
@@ -329,7 +301,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     return chart
 
 @st.cache_data(show_spinner="Creating plots")
-def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
+def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, show_points = False, show_trend = False):
    
     # Keep only required variables
     df_plot = df_plot[["disease", "date", y_var1, y_var2]].copy()
@@ -343,17 +315,25 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
     )
 
     # Rename measures for the legend
-    df_plot["measure"] = df_plot["measure"].map({
-        y_var1: "Data",
-        y_var2: "Trend"
-    })
+    if show_trend:
+        df_plot["measure"] = df_plot["measure"].map({
+            y_var1: "Data",
+            y_var2: "Trend"
+        })
+    else:
+        df_plot["measure"] = df_plot["measure"].map({
+            y_var1: "Data",
+        })
 
     y_max = df_plot["resp_var"].max() * 1.2
 
     # Main line chart
     lines = (
         alt.Chart()
-        .mark_line(strokeWidth=1.5)
+        .mark_line(
+            strokeWidth=1.5, 
+            point=show_points
+            )
         .encode(
             x=alt.X(
                 "date:T",
@@ -363,8 +343,6 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
                     labels=False,
                     ticks=True,
                     domain=False,
-                    # minExtent=50,
-                    # maxExtent=50
                 )
            
             ),
@@ -408,11 +386,24 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
         )
     )
 
+    # Explicit frame around plot
+    frame = (
+        alt.Chart()
+        .mark_rect(
+            fillOpacity=0,
+            stroke="#888888",
+            strokeWidth=1.2
+        )
+        .encode()
+        )
+
+
     # Layer and facet
     chart = (
         alt.layer(
             lines,
             ref_line,
+            frame,
             data=df_plot
         )
          .properties(
@@ -432,18 +423,17 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit):
                 ),
                 padding={
                     "left": 0,
-                    "right": 0,
+                    "right": 2,
                     "top": 0,
                     "bottom": 0
                 },
-                # background="#C23232"
             )
         .configure_view(
-            stroke="#888888",
-            strokeWidth=1.2
+            # stroke="#888888",
+            # strokeWidth=1.2
+            stroke=None
         )
-       
-        
+    
     )
 
     return chart
