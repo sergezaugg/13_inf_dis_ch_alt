@@ -36,7 +36,7 @@ plots = []
 for dis_name, df_disease in df_plot.groupby("disease"):
     plt = make_mini_trend_single_plot(
         df_disease,
-        height=180,
+        height=220,
         width=120,
         y_var1=yvars[0],
         y_var2=yvars[1],
@@ -53,7 +53,7 @@ grid = st.grid(
     columns=2,
     gap="xsmall",
     border=True,
-    row_height=210,
+    row_height=260,
     width="stretch",
 )
 
@@ -71,7 +71,7 @@ plots = []
 for dis_name, df_disease in df_plot.groupby("disease"):
     plt = make_mini_trend_single_plot(
         df_disease,
-        height=120,
+        height=140,
         width=50,
         y_var1=yvars[0],
         y_var2=yvars[1],
@@ -84,12 +84,12 @@ for dis_name, df_disease in df_plot.groupby("disease"):
 
 st.text("Monthly diseases-radar (Latest 2 years shown)")
 
-with st.container(height=459, border=False):
+with st.container(height=400, border=False):
     grid = st.grid(
         columns=5,
         gap="xsmall",
         border=True,
-        row_height=140,
+        row_height=180,
         width="stretch",
     )
 
