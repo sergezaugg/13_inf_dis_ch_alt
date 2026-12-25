@@ -60,7 +60,7 @@ if "di_prep" not in ss:
     # params for trend computation weekly
     ss.wsiz_med_w = 7
     ss.wsiz_mea_w = 5
-    ss.n_extrap_w = 3
+    ss.n_extrap_w = 2
     # define labels used in multiple pages
     ss.labels = {
         "value": "Cases count",

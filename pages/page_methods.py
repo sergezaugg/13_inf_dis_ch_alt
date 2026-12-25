@@ -26,7 +26,7 @@ with col_aa:
             ### Median–mean smoother  
             Most of this app shows purely descriptive plots.
             Long-Term and short-term trends are estimated from monthly and weekly data.
-            A median–mean smoother is used. This is a two-step operation passing the data first through a moving median stage (window size 12 months / 10 weeks) 
+            A median–mean smoother is used. This is a two-step operation passing the data first through a moving median stage (window size 12 months / 7 weeks) 
             for an outlier-robust estimation of trend.
             The 12 months window also removes seasonality.
             In second step the data processed with a more localized moving mean stage to restore natural continuity.
