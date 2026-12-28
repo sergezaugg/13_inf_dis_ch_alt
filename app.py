@@ -18,7 +18,7 @@ from swidis_dataprep import prepare_swidis_data as prepare_swidis_data_raw
 prepare_swidis_data = st.cache_data(prepare_swidis_data_raw)
 
 
-# from src.utils_dataprep import (
+from src.utils_dataprep import (
 #     data_pre_select,
 #     data_select_chfl,
 #     data_select_months,
@@ -27,9 +27,9 @@ prepare_swidis_data = st.cache_data(prepare_swidis_data_raw)
 #     data_select_years,
 #     download_all_data,
 #     get_ma_based_trend,
-#     get_overview_df,
+    get_overview_df,
 #     stack_dict_of_dfs,
-# )
+)
 
 # ------------------------------
 # (1) prepare app
@@ -111,7 +111,7 @@ if "di_prep" not in ss:
     # )
 
     # # create important lookup  table used many places
-    # ss.df_overview = get_overview_df()
+    ss.df_overview = get_overview_df()
 
     # # get data age of each disease
     # ss.df_months_max_date = ss.df_months_all_concat.loc[
@@ -162,7 +162,7 @@ if "di_prep" not in ss:
     
     
     
-    
+    ss.df_overview = get_overview_df()
 
 
 
