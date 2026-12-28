@@ -62,8 +62,8 @@ div[data-testid="stElementContainer"]:has(
 }
 
 /* ------------------------------------------------------------
-   5. Application label / copyright notice
-   ------------------------------------------------------------ */
+5. Application label / copyright notice
+------------------------------------------------------------ */
 
 .app-label {
     position: fixed;
@@ -76,18 +76,3 @@ div[data-testid="stElementContainer"]:has(
 }
 
 
-/* =========================
-   Beta notice
-========================= */
-
-/* .beta-info {
-    position: fixed;
-    top: 50px;
-    left: 20px;
-    color: #9B713A;
-    font-size: 15px;
-    line-height: 1.4;
-    z-index: 999999;
-    pointer-events: none;
-}
- */

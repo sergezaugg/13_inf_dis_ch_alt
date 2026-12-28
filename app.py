@@ -69,16 +69,12 @@ if "di_prep" not in ss:
 
     prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
 
-    # prep_data_li.keys()
-    # prep_data_li['params']
-    # prep_data_li['downl']
-    # prep_data_li['data'].keys()
-
+    # assign prepared objects to ss 
     ss.data_version = prep_data_li['downl']['data_version']
     ss.n_files = prep_data_li['downl']['n_files']
     ss.ts_downl = prep_data_li['downl']['ts_downl']
     ss.dl_status = prep_data_li['downl']['dl_status']
-
+    # assign prepared dfs to ss 
     ss.df_weeks_all_concat = prep_data_li['data']['df_weeks_all_concat']
     ss.df_months_all_concat = prep_data_li['data']['df_months_all_concat']
     ss.df_years_all_concat = prep_data_li['data']['df_years_all_concat']
@@ -86,15 +82,6 @@ if "di_prep" not in ss:
     ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
 
     ss.df_overview = get_overview_df()
-
-
-
-
-
-# dev
-# data_pre_select.clear()
-# get_ma_based_trend.clear()
-# st.write(ss.df_months_all_concat)
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)
