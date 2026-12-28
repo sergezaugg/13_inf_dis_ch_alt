@@ -8,7 +8,8 @@ import os
 import streamlit as st
 from streamlit import session_state as ss
 
-from src.utils_dataprep import download_all_data
+from swidis_dataprep import prepare_swidis_data as prepare_swidis_data_raw
+prepare_swidis_data = st.cache_data(prepare_swidis_data_raw)
 
 c1, c2 = st.columns([15, 50])
 with c1:
@@ -25,5 +26,5 @@ with c1:
         with st.container(border=True, height=400):
             if st.button("🔄 Refresh data"):
                 del ss["di_prep"]
-                download_all_data.clear()
+                prepare_swidis_data.clear()
                 st.rerun()
