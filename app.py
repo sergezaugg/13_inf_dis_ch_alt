@@ -30,7 +30,7 @@ css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 
 st.html(
-    """<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.1  -  © 2026 Serge Zaugg</div>"""
+    """<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.2  -  © 2026 Serge Zaugg</div>"""
 )
 st.logo(
     image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg"
