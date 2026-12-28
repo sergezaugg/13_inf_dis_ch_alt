@@ -42,6 +42,8 @@ pd.set_option("display.max_rows", 500)
 # Do once per session and if admin triggers refresh
 if "di_prep" not in ss:
 
+    ss.di_prep = "data prep ran successfully"
+
     # ------------------------------
     # initialize session state (constant values)
    
