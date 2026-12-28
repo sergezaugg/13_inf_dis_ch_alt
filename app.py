@@ -44,9 +44,6 @@ if "di_prep" not in ss:
 
     ss.di_prep = "data prep ran successfully"
 
-    # ------------------------------
-    # initialize session state (constant values)
-   
     # define labels used in multiple pages
     ss.labels = {
         "value": "Cases count",
@@ -68,7 +65,7 @@ if "di_prep" not in ss:
 
     #----------------------
     PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
-    DURL = os.getenv("DURL", "https://api.idd.bag.admin.ch/api/v1")
+    DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
 
     prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
 
@@ -114,9 +111,6 @@ for key in my_list:
 # ------------------------------
 # (4) build frontend
 
-bg_color = st.get_option("theme.backgroundColor")
-
-# sidebar
 with st.sidebar:
     st.markdown("""## :primary[**SID-Explorer**]""")
     st.markdown(
