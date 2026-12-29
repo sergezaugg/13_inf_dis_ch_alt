@@ -1,6 +1,8 @@
 # --------------------
 # Author : Serge Zaugg
 # Description : Main streamlit entry point
+# set DEPLOY_MODE=data-service
+# echo %DEPLOY_MODE%
 # Run locally : streamlit run app.py
 # --------------------
 
@@ -33,7 +35,6 @@ css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.3 - © 2026 Serge Zaugg</div>""")
 st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
-pd.set_option("display.max_rows", 500)
 
 # ------------------------------
 # (2) run the data prep
@@ -58,9 +59,6 @@ if "di_prep" not in ss:
         "month": "Month",
     }
     
-
-
-
     # classic streamlit deploy : download and pre-process 
     if DEPLOY_MODE == "direct":
         PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
@@ -81,10 +79,8 @@ if "di_prep" not in ss:
         ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
     # Docker deploy : get prepared data from docker volume
     elif DEPLOY_MODE == "data-service":
-        # set DEPLOY_MODE=data-service
-        # echo %DEPLOY_MODE%
-        DATA_DIR = Path("D:/data")
-        # DATA_DIR = Path("/data")
+        # DATA_DIR = Path("D:/data") # dev
+        DATA_DIR = Path("/data") # docker prod
         latest_data_dir = max(DATA_DIR.glob("swidis_data*/"),key=lambda p: p.name)
         with open(latest_data_dir / "downl.json", "r", encoding="utf-8") as f:
             downl_dict = json.load(f)

@@ -20,23 +20,18 @@ docker run -d -p 50112:8501 --name infdis-ch-cont -e MAINTENANCE_CODE="your-secr
 # specify API_BASE_URL (facultative - only if url would change)
 docker run -d -p 50113:8501 --name infdis-ch-cont -e MAINTENANCE_CODE="your-secret-here" -e API_BASE_URL="https://api.idd.bag.admin.ch/api/v1"    inf-dis-ch:v0.0.0
 ```
-### 2.2 Local check/usage in browser 
+
 http://localhost:50111  
 
-### 2.3 Stop container
+
+### 2.2 start container fed by dedicated data service
+
 ```
-docker stop infdis-ch-cont
+docker volume create swidis_data         
+
+docker run -d --name c1 -v swidis_data:/data swidis-preproc:0.0.0  
+
+docker run -d -p 50113:8501 -e DEPLOY_MODE="data-service" -v swidis_data:/data  inf-dis-ch:v0.0.0
 ```
 
-## 3. Clean-up
-
-### 3.1 Remove container
-```
-docker rm -f infdis-ch-cont
-```
-
-### 3.2 Erase image
-```
-docker rmi inf-dis-ch:v0.0.0
-```
-
+http://localhost:50113  
