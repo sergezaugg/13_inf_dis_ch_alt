@@ -6,6 +6,7 @@
 
 from pathlib import Path
 import os
+import json
 
 import pandas as pd
 import streamlit as st
@@ -15,6 +16,8 @@ from swidis_dataprep import prepare_swidis_data as prepare_swidis_data_raw
 from src.utils_dataprep import get_overview_df
 
 prepare_swidis_data = st.cache_data(prepare_swidis_data_raw)
+
+DEPLOY_MODE = os.getenv("DEPLOY_MODE", "direct")
 
 # ------------------------------
 # (1) prepare app
@@ -28,13 +31,8 @@ st.set_page_config(
 # load styles
 css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
-
-st.html(
-    """<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.3 - © 2026 Serge Zaugg</div>"""
-)
-st.logo(
-    image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg"
-)
+st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.3 - © 2026 Serge Zaugg</div>""")
+st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
 pd.set_option("display.max_rows", 500)
 
 # ------------------------------
@@ -42,6 +40,7 @@ pd.set_option("display.max_rows", 500)
 # Do once per session and if admin triggers refresh
 if "di_prep" not in ss:
 
+    ss.ref_date = pd.Timestamp.today().normalize()
     ss.di_prep = "data prep ran successfully"
 
     # define labels used in multiple pages
@@ -58,46 +57,64 @@ if "di_prep" not in ss:
         "week": "Week",
         "month": "Month",
     }
-
-    # ------------------------------
-    # basic data preparation
-    ss.ref_date = pd.Timestamp.today().normalize()
-
-    #----------------------
-    # PAR_PATH = Path(os.getenv("PAR_PATH", "config/asfdebswfbsdfbdfb.yaml"))
-    # DURL = os.getenv("SWIDIS_API_URL", "https://adfebafebadfbasfbasdfb/v1")
-    PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
-    DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
     
-    prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
 
-    # assign prepared objects to ss 
-    ss.status = prep_data_li['status']
-    ss.data_version = prep_data_li['downl']['data_version']
-    ss.n_files = prep_data_li['downl']['n_files']
-    ss.ts_downl = prep_data_li['downl']['ts_downl']
-    ss.dl_status = prep_data_li['downl']['dl_status']
 
-    if ss.status == "error":
-        print("Cannot load content, Something went wrong with data download")
-    else:
+
+    # classic streamlit deploy : download and pre-process 
+    if DEPLOY_MODE == "direct":
+        PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
+        DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
+        # active data prep
+        prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
+        # assign prepared objects to ss 
+        ss.status = prep_data_li['status']
+        ss.data_version = prep_data_li['downl']['data_version']
+        ss.n_files = prep_data_li['downl']['n_files']
+        ss.ts_downl = prep_data_li['downl']['ts_downl']
+        ss.dl_status = prep_data_li['downl']['dl_status']
         # assign prepared dfs to ss 
         ss.df_weeks_all_concat = prep_data_li['data']['df_weeks_all_concat']
         ss.df_months_all_concat = prep_data_li['data']['df_months_all_concat']
         ss.df_years_all_concat = prep_data_li['data']['df_years_all_concat']
         ss.df_months_recent = prep_data_li['data']['df_months_recent']
         ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
+    # Docker deploy : get prepared data from docker volume
+    elif DEPLOY_MODE == "data-service":
+        # set DEPLOY_MODE=data-service
+        # echo %DEPLOY_MODE%
+        DATA_DIR = Path("D:/data")
+        # DATA_DIR = Path("/data")
+        latest_data_dir = max(DATA_DIR.glob("swidis_data*/"),key=lambda p: p.name)
+        with open(latest_data_dir / "downl.json", "r", encoding="utf-8") as f:
+            downl_dict = json.load(f)
+        # assign prepared objects to ss 
+        ss.status = "success"
+        ss.data_version = downl_dict['data_version']
+        ss.n_files = downl_dict['n_files']
+        ss.ts_downl = downl_dict['ts_downl']
+        ss.dl_status = downl_dict['dl_status']    
+        # assign prepared dfs to ss 
+        ss.df_weeks_all_concat = pd.read_parquet(latest_data_dir / "df_weeks_all_concat.parquet") 
+        ss.df_months_all_concat = pd.read_parquet(latest_data_dir / "df_months_all_concat.parquet")
+        ss.df_years_all_concat = pd.read_parquet(latest_data_dir / "df_years_all_concat.parquet")
+        ss.df_months_recent = pd.read_parquet(latest_data_dir / "df_months_recent.parquet") 
+        ss.df_weeks_recent = pd.read_parquet(latest_data_dir / "df_weeks_recent.parquet") 
+    else:
+        raise ValueError(f"Unknown DEPLOY_MODE: {DEPLOY_MODE}")    
+
+    if ss.status == "error":
+        print("Cannot load content, Something went wrong with data download")
+    else:
         ss.df_overview = get_overview_df()
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)
-
 # spec to exclude key of forms (which have their own Widget state management)
 my_list = list(st.session_state.keys())
 my_list = [x for x in my_list if not x.startswith("ui_trend_m_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trend_w_disease_form2")]
 my_list = [x for x in my_list if not x.startswith("ui_trace_y_disease_form2")]
-
 for key in my_list:
     st.session_state[key] = st.session_state[key]
 
