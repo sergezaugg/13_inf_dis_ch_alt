@@ -65,23 +65,29 @@ if "di_prep" not in ss:
 
     #----------------------
     PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
+    # PAR_PATH = Path(os.getenv("PAR_PATH", "config/asfdebswfbsdfbdfb.yaml"))
     DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
+    # DURL = os.getenv("SWIDIS_API_URL", "https://adfebafebadfbasfbasdfb/v1")
 
     prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
 
     # assign prepared objects to ss 
+    ss.status = prep_data_li['status']
     ss.data_version = prep_data_li['downl']['data_version']
     ss.n_files = prep_data_li['downl']['n_files']
     ss.ts_downl = prep_data_li['downl']['ts_downl']
     ss.dl_status = prep_data_li['downl']['dl_status']
-    # assign prepared dfs to ss 
-    ss.df_weeks_all_concat = prep_data_li['data']['df_weeks_all_concat']
-    ss.df_months_all_concat = prep_data_li['data']['df_months_all_concat']
-    ss.df_years_all_concat = prep_data_li['data']['df_years_all_concat']
-    ss.df_months_recent = prep_data_li['data']['df_months_recent']
-    ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
 
-    ss.df_overview = get_overview_df()
+    if ss.status == "error":
+        print("Cannot load content, Something went wrong with data download")
+    else:
+        # assign prepared dfs to ss 
+        ss.df_weeks_all_concat = prep_data_li['data']['df_weeks_all_concat']
+        ss.df_months_all_concat = prep_data_li['data']['df_months_all_concat']
+        ss.df_years_all_concat = prep_data_li['data']['df_years_all_concat']
+        ss.df_months_recent = prep_data_li['data']['df_months_recent']
+        ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
+        ss.df_overview = get_overview_df()
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)
@@ -100,18 +106,20 @@ for key in my_list:
 
 with st.sidebar:
     st.markdown("""## :primary[**SID-Explorer**]""")
-    st.markdown(
-        """
-        <div style="line-height: 1.3; margin-bottom: 0.9em;">
-            <div>Data Version: <text>{}</text></div>
-            <div>Downloaded: <text>{}</text></div>
-            <div>Reference date: <text>{}</text></div>
-        </div>
-    """.format(ss.data_version["name"], ss.ts_downl, ss.ref_date.date()),
-        unsafe_allow_html=True,
-    )
-    st.caption(ss.dl_status)
-    st.divider()
+    # if ss.status == "success":
+    if True:
+        st.markdown(
+            """
+            <div style="line-height: 1.3; margin-bottom: 0.9em;">
+                <div>Data Version: <text>{}</text></div>
+                <div>Downloaded: <text>{}</text></div>
+                <div>Reference date: <text>{}</text></div>
+            </div>
+        """.format(ss.data_version, ss.ts_downl, ss.ref_date.date()),
+            unsafe_allow_html=True,
+        )
+        st.caption(ss.dl_status)
+        st.divider()
 
 # pages
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
