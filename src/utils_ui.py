@@ -226,79 +226,79 @@ def ui_render_basic_facet_plot_page(data, key):
 
 
 
-    # Reference date
-    ref_line = (
-        alt.Chart()
-        .mark_rule(
-            strokeWidth=1,
-            strokeDash=[3, 3]
-        )
-        .encode(
-            x=alt.datum(pd.to_datetime(ss.ref_date)),
-            color=alt.value("#666A74")
-        )
-    )
+    # # Reference date
+    # ref_line = (
+    #     alt.Chart()
+    #     .mark_rule(
+    #         strokeWidth=1,
+    #         strokeDash=[3, 3]
+    #     )
+    #     .encode(
+    #         x=alt.datum(pd.to_datetime(ss.ref_date)),
+    #         color=alt.value("#666A74")
+    #     )
+    # )
 
 
-    ref_text = (
-        alt.Chart()
-        .mark_text(
-            text="Ref",
-            color="#666A74",
-            font="Inter",
-            fontSize=12,
-            fontWeight="normal",
-            align="center",
-            dx=0,
-            dy=-15
-        )
-        .encode(
-            x=alt.datum(pd.to_datetime(ss.ref_date)),
-            y=alt.value(5)
-        )
-    )
+    # ref_text = (
+    #     alt.Chart()
+    #     .mark_text(
+    #         text="Ref",
+    #         color="#666A74",
+    #         font="Inter",
+    #         fontSize=12,
+    #         fontWeight="normal",
+    #         align="center",
+    #         dx=0,
+    #         dy=-15
+    #     )
+    #     .encode(
+    #         x=alt.datum(pd.to_datetime(ss.ref_date)),
+    #         y=alt.value(5)
+    #     )
+    # )
 
 
 
 
-    # Layer and facet
-    chart = (
-        alt.layer(
-            lines,
-            ref_line,
-            ref_text,
-            data=df_plot
-        )
+    # # Layer and facet
+    # chart = (
+    #     alt.layer(
+    #         lines,
+    #         ref_line,
+    #         ref_text,
+    #         data=df_plot
+    #     )
 
-        .facet(
-            facet=alt.Facet(
-                "disease:N",
-                title=None,
-                header=alt.Header(
-                    labelFontSize=12,
-                    labelFontWeight="bold",
-                    labelPadding=0
-                )
-            ),
-            columns=n_cols
-        )
+    #     .facet(
+    #         facet=alt.Facet(
+    #             "disease:N",
+    #             title=None,
+    #             header=alt.Header(
+    #                 labelFontSize=12,
+    #                 labelFontWeight="bold",
+    #                 labelPadding=0
+    #             )
+    #         ),
+    #         columns=n_cols
+    #     )
 
-        .resolve_scale(
-            x="shared",
-            y="independent"
-        )
+    #     .resolve_scale(
+    #         x="shared",
+    #         y="independent"
+    #     )
      
-        .configure_facet(
-            spacing=spacing_px
-        )
-        .configure_view(
-            stroke="#888888",
-            strokeWidth=2
-        )
+    #     .configure_facet(
+    #         spacing=spacing_px
+    #     )
+    #     .configure_view(
+    #         stroke="#888888",
+    #         strokeWidth=2
+    #     )
         
-    )
+    # )
 
-    return chart
+    # return chart
 
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, show_points = False, show_trend = False):
