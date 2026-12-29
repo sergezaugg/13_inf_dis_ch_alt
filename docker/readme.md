@@ -31,7 +31,7 @@ docker volume create swidis_data
 
 docker run -d --name c1 -v swidis_data:/data swidis-preproc:0.0.0  
 
-docker run -d -p 50113:8501 -e DEPLOY_MODE="data-service" -v swidis_data:/data  inf-dis-ch:v0.0.0
+docker run -d -p 50113:8501 -e DEPLOY_MODE="data-service" -v swidis_data:/data  inf-dis-ch:v0.0.0    
 ```
 
 http://localhost:50113  
