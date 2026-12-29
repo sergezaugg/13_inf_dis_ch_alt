@@ -1,6 +1,3 @@
 
 swidis_dataprep @ https://github.com/sergezaugg/13_swidis_data_service/releases/download/v0.5.7/swidis_dataprep-0.5.7-py3-none-any.whl
 streamlit==1.67.0
-
-
-

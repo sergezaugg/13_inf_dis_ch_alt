@@ -131,97 +131,97 @@ def ui_render_basic_facet_plot_page(data, key):
 
     st.caption("Tip: Select one or more diseases using the left sidebar.")  
 
-@st.cache_data(show_spinner="Creating plots")
-def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
-    """
-    Make trend grid plots for the landing page.
+# @st.cache_data(show_spinner="Creating plots")
+# def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
+#     """
+#     Make trend grid plots for the landing page.
 
-    df_plot: wide-format DataFrame containing date, disease,
-             y_var1 and y_var2.
-    """
+#     df_plot: wide-format DataFrame containing date, disease,
+#              y_var1 and y_var2.
+#     """
 
-    # Keep only required variables
-    df_plot = df_plot[
-        ["disease", "date", y_var1, y_var2]
-    ].copy()
+#     # Keep only required variables
+#     df_plot = df_plot[
+#         ["disease", "date", y_var1, y_var2]
+#     ].copy()
 
-    # Reshape to long format
-    df_plot = df_plot.melt(
-        id_vars=["disease", "date"],
-        value_vars=[y_var1, y_var2],
-        var_name="measure",
-        value_name="resp_var"
-    )
+#     # Reshape to long format
+#     df_plot = df_plot.melt(
+#         id_vars=["disease", "date"],
+#         value_vars=[y_var1, y_var2],
+#         var_name="measure",
+#         value_name="resp_var"
+#     )
 
-    # Rename measures for the legend
-    df_plot["measure"] = df_plot["measure"].map({
-        y_var1: "Data",
-        y_var2: "Trend"
-    })
+#     # Rename measures for the legend
+#     df_plot["measure"] = df_plot["measure"].map({
+#         y_var1: "Data",
+#         y_var2: "Trend"
+#     })
 
-    n_cols = 4
-    n_facets = df_plot["disease"].nunique()
-    n_rows = max(1, int(np.ceil(n_facets / n_cols)))
+#     n_cols = 4
+#     n_facets = df_plot["disease"].nunique()
+#     n_rows = max(1, int(np.ceil(n_facets / n_cols)))
 
-    total_width = width #or 1200
-    total_height = height or 400
+#     total_width = width #or 1200
+#     total_height = height or 400
 
-    facet_width = max(100, int(total_width / n_cols))
-    facet_height = max(50, int(total_height / n_rows))
+#     facet_width = max(100, int(total_width / n_cols))
+#     facet_height = max(50, int(total_height / n_rows))
 
-    # relative facet spacing
-    spacing_px = max(5, int(facet_col_spacing * facet_width))
+#     # relative facet spacing
+#     spacing_px = max(5, int(facet_col_spacing * facet_width))
 
-    # Main line chart
-    lines = (
-        alt.Chart()
-        .mark_line(strokeWidth=3)
-        .encode(
-            x=alt.X(
-                "date:T",
-                title=None,
-                axis=alt.Axis(
-                    grid=False,
-                    labels=False,
-                    ticks=False,
-                    domain=False
-                )
-            ),
-            y=alt.Y(
-                "resp_var:Q",
-                title=None,
-                scale=alt.Scale(zero=True),
-                axis=alt.Axis(
-                    grid=False,
-                    labels=True,
-                    ticks=True,
-                    domain=False
-                )
-            ),
-            color=alt.Color(
-                "measure:N",
-                scale=alt.Scale(
-                    domain=["Data", "Trend"],
-                ),
-                legend=alt.Legend(
-                    title=None,
-                    orient="right",
-                    direction="vertical",
-                    labelFontSize=14
-                )
-            ),
-            tooltip=[
-                alt.Tooltip("disease:N"),
-                alt.Tooltip("date:T"),
-                alt.Tooltip("measure:N"),
-                alt.Tooltip("resp_var:Q", format=".2f")
-            ]
-        )
-        .properties(
-            width=facet_width,
-            height=facet_height
-        )
-    )
+#     # Main line chart
+#     lines = (
+#         alt.Chart()
+#         .mark_line(strokeWidth=3)
+#         .encode(
+#             x=alt.X(
+#                 "date:T",
+#                 title=None,
+#                 axis=alt.Axis(
+#                     grid=False,
+#                     labels=False,
+#                     ticks=False,
+#                     domain=False
+#                 )
+#             ),
+#             y=alt.Y(
+#                 "resp_var:Q",
+#                 title=None,
+#                 scale=alt.Scale(zero=True),
+#                 axis=alt.Axis(
+#                     grid=False,
+#                     labels=True,
+#                     ticks=True,
+#                     domain=False
+#                 )
+#             ),
+#             color=alt.Color(
+#                 "measure:N",
+#                 scale=alt.Scale(
+#                     domain=["Data", "Trend"],
+#                 ),
+#                 legend=alt.Legend(
+#                     title=None,
+#                     orient="right",
+#                     direction="vertical",
+#                     labelFontSize=14
+#                 )
+#             ),
+#             tooltip=[
+#                 alt.Tooltip("disease:N"),
+#                 alt.Tooltip("date:T"),
+#                 alt.Tooltip("measure:N"),
+#                 alt.Tooltip("resp_var:Q", format=".2f")
+#             ]
+#         )
+#         .properties(
+#             width=facet_width,
+#             height=facet_height
+#         )
+#     )
 
 
 
@@ -597,7 +597,8 @@ def make_lineplot_all_by_disease(x, xvar, col_var, outcome, labels, facet_labels
 
     x_title = labels.get(xvar, xvar)
     y_title = labels.get(outcome, outcome)
-    color_title = labels.get(col_var, col_var)
+    
+    # color_title = labels.get(col_var, col_var)
 
     # -----------------------------------------
     # Line plot with markers
