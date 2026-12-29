@@ -64,11 +64,11 @@ if "di_prep" not in ss:
     ss.ref_date = pd.Timestamp.today().normalize()
 
     #----------------------
-    PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
     # PAR_PATH = Path(os.getenv("PAR_PATH", "config/asfdebswfbsdfbdfb.yaml"))
-    DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
     # DURL = os.getenv("SWIDIS_API_URL", "https://adfebafebadfbasfbasdfb/v1")
-
+    PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
+    DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
+    
     prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
 
     # assign prepared objects to ss 
@@ -106,20 +106,18 @@ for key in my_list:
 
 with st.sidebar:
     st.markdown("""## :primary[**SID-Explorer**]""")
-    # if ss.status == "success":
-    if True:
-        st.markdown(
-            """
-            <div style="line-height: 1.3; margin-bottom: 0.9em;">
-                <div>Data Version: <text>{}</text></div>
-                <div>Downloaded: <text>{}</text></div>
-                <div>Reference date: <text>{}</text></div>
-            </div>
-        """.format(ss.data_version, ss.ts_downl, ss.ref_date.date()),
-            unsafe_allow_html=True,
-        )
-        st.caption(ss.dl_status)
-        st.divider()
+    st.markdown(
+        """
+        <div style="line-height: 1.3; margin-bottom: 0.9em;">
+            <div>Data Version: <text>{}</text></div>
+            <div>Downloaded: <text>{}</text></div>
+            <div>Reference date: <text>{}</text></div>
+        </div>
+    """.format(ss.data_version, ss.ts_downl, ss.ref_date.date()),
+        unsafe_allow_html=True,
+    )
+    st.caption(ss.dl_status)
+    st.divider()
 
 # pages
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)

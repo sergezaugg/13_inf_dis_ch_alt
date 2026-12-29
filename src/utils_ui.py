@@ -109,7 +109,7 @@ def ui_render_basic_facet_plot_page(data, key):
                 )
     
             opt_disea = data['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:6], key = key + "disease_form1")
+            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:8], key = key + "disease_form1")
             submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
 
     # apply user selection upon user's confirmation
