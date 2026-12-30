@@ -49,7 +49,8 @@ def disease_selector(df, key):
         "Select diseases", 
         options=df_filtered["dis_abbrev"].tolist(), 
         default=df_filtered["dis_abbrev"].tolist(), 
-        # key = key + "dis_sel_02", # this prevents initial default
+        # persist_state = "session",
+        # key = key + "dis_sel_002", # this prevents initial default
         )
     return selected_disease
 
@@ -69,7 +70,9 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selec
         selected_outcome = st.radio(
             "Select outcome", 
             label_visibility = "collapsed",
-            options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
+            options = ["Incidence", "Count"], 
+            index=0, 
+            key = key + "sel_outcome_1", 
             persist_state = "session", horizontal=True,)
 
         # select outcome and diseases via form
@@ -77,7 +80,8 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selec
             with st.form(key="sel_outcome_0"):
                 opt_disea = dat_wide['dis_abbrev'].unique().tolist()
                 sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
-                    max_selections=10, key = key + "disease_form1")
+                    max_selections=10, 
+                    key = key + "disease_form1")
                 submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
         # select outcome by categories
         if select_mode == "By-category":

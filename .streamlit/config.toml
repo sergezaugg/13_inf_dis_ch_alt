@@ -4,14 +4,14 @@ baseRadius = "medium"
 
 # Light theme
 [theme.light]
-primaryColor = "#DAA520"
+primaryColor = "#f0b41d"
 backgroundColor = "#F7F3EA"
-secondaryBackgroundColor = "#EAE1D2"
+secondaryBackgroundColor = "#e4dfd7"
 textColor = "#40372D"
 linkColor = "#9B713A"
 borderColor = "#D5C7B3"
 chartCategoricalColors = [
-    "#DAA520",
+    "#fcbd1f",
     "#f5440e",
     "#C47A5A",
     "#7B91AC",
@@ -19,7 +19,7 @@ chartCategoricalColors = [
 
 # Dark theme
 [theme.dark]
-primaryColor = "#DAA520"
+primaryColor = "#c5951d"
 backgroundColor = "#000000"
 secondaryBackgroundColor = "#18110d"
 textColor = "#f1efeb"
