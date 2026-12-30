@@ -25,5 +25,4 @@ with st.spinner("Rendering plots"):
         left_title=titl,
         seasonality="week",
         df_for_selector = ss.df_ov_weekly,
-        select_mode = "free",
     )

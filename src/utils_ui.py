@@ -35,8 +35,6 @@ def add_vert_caption(text, height):
 # ---------------------------
 # ui elements  
 
-
-
 def disease_selector(df, key):
     """ helper function for ui_render_ma_resid_page"""
     # Step 1: Select disease type
@@ -55,32 +53,34 @@ def disease_selector(df, key):
         )
     return selected_disease
 
-
-
 def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selector):
-    """
-    """
+
     with st.sidebar:
 
         select_mode = st.segmented_control(
             "Selection mode",
-            options=["by-category", "free"],
-            default="by-category",
+            label_visibility = "collapsed",
+            options=["By-category", "Free"],
+            default="By-category",
             selection_mode="single",
+            key=key + "filt_selector"
             )
 
-        selected_outcome = st.radio("Select outcome", options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
+        selected_outcome = st.radio(
+            "Select outcome", 
+            label_visibility = "collapsed",
+            options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
             persist_state = "session", horizontal=True,)
 
         # select outcome and diseases via form
-        if select_mode == "free":
+        if select_mode == "Free":
             with st.form(key="sel_outcome_0"):
                 opt_disea = dat_wide['dis_abbrev'].unique().tolist()
                 sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
                     max_selections=10, key = key + "disease_form1")
                 submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
         # select outcome by categories
-        if select_mode == "by-category":
+        if select_mode == "By-category":
             with st.container(border=True):
                 sel_dis = disease_selector(df_for_selector, key = "by_cat")    
 
@@ -130,21 +130,43 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selec
     st.caption("Tip: Select one or more diseases using the left sidebar.")
     st.caption("Tip: With mouse Zoom (wheel) and pan (left-click-drag), double-click to reset.")
 
-def ui_render_basic_facet_plot_page(data, key):
+def ui_render_basic_facet_plot_page(data, key, df_for_selector):
     """
     """
     with st.sidebar:
+
+        select_mode = st.segmented_control(
+            "Selection mode",
+            label_visibility = "collapsed",
+            options=["By-category", "Free"],
+            default="By-category",
+            selection_mode="single",
+            key=key + "filt_selector"
+            )
+
+        radio_labels = {"incValue" : "Incidence", "value" : "Count", }
+        selected_outcome = st.radio(
+            "Select outcome", 
+            label_visibility = "collapsed",
+            options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
+            persist_state = "session", horizontal=True, 
+            format_func=lambda x: radio_labels[x],
+            )
+
+        # select outcome and diseases via form
+        if select_mode == "Free":
         # select via form
-        with st.form(key="disease_form0"):    
-            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
-            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
-                persist_state = "session", horizontal=True, 
-                format_func=lambda x: radio_labels[x],
-                )
-    
-            opt_disea = data['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:8], key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+            with st.form(key="disease_form0"):    
+                opt_disea = data['dis_abbrev'].unique().tolist()
+                sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:8], key = key + "disease_form1")
+                submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+
+        # select outcome by categories
+        if select_mode == "By-category":
+            with st.container(border=True):
+                sel_dis = disease_selector(df_for_selector, key = "asdfsdfvfsf-ads-adsa")    
+
+
 
     # apply user selection upon user's confirmation
     n_dis = len(sel_dis)

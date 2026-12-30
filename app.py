@@ -143,9 +143,9 @@ with st.sidebar:
 
 # pages
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
-p02 = st.Page("pages/page_weekly.py", title="Weekly Hist")
-p03 = st.Page("pages/page_monthly_01.py", title="Monthly Hist")
-p04 = st.Page("pages/page_yearly.py", title="Yearly Hist")
+p02 = st.Page("pages/page_weekly.py", title="Weekly History")
+p03 = st.Page("pages/page_monthly_01.py", title="Monthly History")
+p04 = st.Page("pages/page_yearly.py", title="Yearly History")
 p05 = st.Page("pages/page_dis_info.py", title="Diseases")
 p06 = st.Page("pages/page_about.py", title="About", visibility="hidden")
 p07 = st.Page("pages/page_methods.py", title="Methods")

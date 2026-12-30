@@ -18,8 +18,6 @@ titl = """
     <span> and monthly values (yellow)</span>
     """
 
-import streamlit as st
-
 with st.spinner("Rendering plots"):
     ui_render_ma_resid_page(
         dat_wide=ss.df_months_all_concat,
