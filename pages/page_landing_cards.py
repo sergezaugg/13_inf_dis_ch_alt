@@ -13,12 +13,6 @@ if ss.status == "error":
     st.stop()
 
 with st.sidebar:
-    st.markdown("""
-    :primary[Summary:] Overview diseases with weekly data (Upper panel)
-    and monthly data (Lower panel).  
-    """)
-
-with st.sidebar:
     with st.container(border=True):
         selected_outcome = st.radio(
             "Select outcome",
