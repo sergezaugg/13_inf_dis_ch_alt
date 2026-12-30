@@ -23,7 +23,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: docker/v2/Dockerfile
+          file: docker/Dockerfile
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max

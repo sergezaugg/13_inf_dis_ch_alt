@@ -6,6 +6,10 @@
 import streamlit as st
 from streamlit import session_state as ss
 
+if ss.status == "error":
+    st.warning("Cannot load content", width = 300)
+    st.stop()
+    
 with st.sidebar:
     st.markdown("""
     :primary[Summary:] Tabular overview of mandatory reported (oblig) diseases.  

@@ -15,9 +15,6 @@
 - Data automatically downloaded via the official FOPH API
 - Protected maintenance page to manually re-download data via API
 
-### Preview
-<img src="pics/app_screenshot.png" width="500">
-
 ### Dependencies
 - Python 
 - Streamlit 
@@ -41,6 +38,14 @@
 2. Activate virtual environment (CTRL-SHIFT-P, "Python Select Interpreter") 
 3. Open a terminal and type: ```streamlit run app.py```
 
+
+```
+$env:SWIDIS_API_URL = "https://api.idd.bag.admin.ch/api/v1"
+set SWIDIS_API_URL=https://api.idd.bag.admin.ch/api/v1
+streamlit run app.py
+```
+
+
 ### Usage (With CMD terminal under windows)
 1. Open cmd and navigate to root dir of this repo
 3. Activate venv with ```[full-path-to-venv-dir]\Scripts\activate.bat```
@@ -50,7 +55,6 @@
 ```text
 12_infectious_desease_ch/
 ├── .streamlit/          # Streamlit configuration and theme
-├── historical_data/     # Historical 'fall-back' data files
 ├── pages/               # Pages for frontend 
 ├── pics/                # Images and logos
 ├── resources/           # CSS styles and static codebooks  

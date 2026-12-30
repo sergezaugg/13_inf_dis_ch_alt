@@ -8,6 +8,10 @@ from streamlit import session_state as ss
 
 from src.utils_ui import add_vert_caption, make_mini_trend_single_plot
 
+if ss.status == "error":
+    st.warning("Cannot load content", width = 300)
+    st.stop()
+
 with st.sidebar:
     st.markdown("""
     :primary[Summary:] Overview diseases with weekly data (Upper panel)
