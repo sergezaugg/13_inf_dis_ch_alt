@@ -6,8 +6,8 @@
 
 ## 1. Build image 
 ```
-docker build --no-cache -t inf-dis-ch:v0.0.0 -f docker/v2/Dockerfile .
-docker build            -t inf-dis-ch:v0.0.0 -f docker/v2/Dockerfile .
+docker build --no-cache -t inf-dis-ch:v0.0.0 -f docker/Dockerfile .
+docker build            -t inf-dis-ch:v0.0.0 -f docker/Dockerfile .
 ```
 
 ## 2. Usage 
