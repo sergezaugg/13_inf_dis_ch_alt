@@ -103,6 +103,15 @@ if "di_prep" not in ss:
         print("Cannot load content, Something went wrong with data download")
     else:
         ss.df_overview = get_overview_df()
+        # derive some subsets
+        ss.df_ov_yearly = ss.df_overview[ss.df_overview["yearly"] == "Yes"]
+        ss.df_ov_monthly = ss.df_overview[ss.df_overview["monthly"] == "Yes"]
+        ss.df_ov_weekly = ss.df_overview[ss.df_overview["weekly"] == "Yes"]
+
+
+
+
+
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)
@@ -134,9 +143,9 @@ with st.sidebar:
 
 # pages
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
-p02 = st.Page("pages/page_weekly.py", title="Weekly History")
-p03 = st.Page("pages/page_monthly.py", title="Monthly History")
-p04 = st.Page("pages/page_yearly.py", title="Yearly History")
+p02 = st.Page("pages/page_weekly.py", title="Weekly Hist")
+p03 = st.Page("pages/page_monthly_01.py", title="Monthly Hist")
+p04 = st.Page("pages/page_yearly.py", title="Yearly Hist")
 p05 = st.Page("pages/page_dis_info.py", title="Diseases")
 p06 = st.Page("pages/page_about.py", title="About", visibility="hidden")
 p07 = st.Page("pages/page_methods.py", title="Methods")

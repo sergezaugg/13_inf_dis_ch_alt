@@ -12,11 +12,6 @@ if ss.status == "error":
     st.warning("Cannot load content", width = 300)
     st.stop()
     
-with st.sidebar:
-    st.markdown("""
-    :primary[Summary:] Explore short-term trend from weekly incidence.
-    """)
-
 # title at top
 titl = """
     <span>Short-term trend (orange)</span>
@@ -29,4 +24,6 @@ with st.spinner("Rendering plots"):
         key="ui_trend_w_",
         left_title=titl,
         seasonality="week",
+        df_for_selector = ss.df_ov_weekly,
+        select_mode = "free",
     )

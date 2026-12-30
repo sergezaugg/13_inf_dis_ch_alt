@@ -35,19 +35,54 @@ def add_vert_caption(text, height):
 # ---------------------------
 # ui elements  
 
-def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
+
+
+def disease_selector(df, key):
+    """ helper function for ui_render_ma_resid_page"""
+    # Step 1: Select disease type
+    selected_type = st.selectbox(
+        "Disease type",
+        options=sorted(df["type"].dropna().unique()),
+        key = key + "dis_typ_02",
+    )
+    # Step 2: Select disease within type
+    df_filtered = df.loc[df["type"] == selected_type]
+    selected_disease = st.multiselect(
+        "Select diseases", 
+        options=df_filtered["dis_abbrev"].tolist(), 
+        default=df_filtered["dis_abbrev"].tolist(), 
+        # key = key + "dis_sel_02", # this prevents initial default
+        )
+    return selected_disease
+
+
+
+def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selector):
     """
     """
     with st.sidebar:
+
+        select_mode = st.segmented_control(
+            "Selection mode",
+            options=["by-category", "free"],
+            default="by-category",
+            selection_mode="single",
+            )
+
+        selected_outcome = st.radio("Select outcome", options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
+            persist_state = "session", horizontal=True,)
+
         # select outcome and diseases via form
-        with st.form(key="sel_outcome_0"):
-            selected_outcome = st.radio("Select outcome", options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
-                persist_state = "session", horizontal=True,)
-    
-            opt_disea = dat_wide['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
-                max_selections=10, key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+        if select_mode == "free":
+            with st.form(key="sel_outcome_0"):
+                opt_disea = dat_wide['dis_abbrev'].unique().tolist()
+                sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
+                    max_selections=10, key = key + "disease_form1")
+                submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+        # select outcome by categories
+        if select_mode == "by-category":
+            with st.container(border=True):
+                sel_dis = disease_selector(df_for_selector, key = "by_cat")    
 
     # temp 
     if selected_outcome == "Incidence": 
