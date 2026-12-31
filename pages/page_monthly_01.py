@@ -12,11 +12,6 @@ if ss.status == "error":
     st.warning("Cannot load content", width = 300)
     st.stop()
 
-with st.sidebar:
-    st.markdown("""
-    :primary[Summary:] Explore long-term trend from monthly incidence.
-    """)
-
 # title at top
 titl = """
     <span>Long-term trend from 12 month moving window (orange)</span>
@@ -29,4 +24,5 @@ with st.spinner("Rendering plots"):
         key="ui_trend_m_",
         left_title=titl,
         seasonality="month",
+        df_for_selector = ss.df_ov_monthly,
     )

@@ -35,19 +35,58 @@ def add_vert_caption(text, height):
 # ---------------------------
 # ui elements  
 
-def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
-    """
-    """
+def disease_selector(df, key):
+    """ helper function for ui_render_ma_resid_page"""
+    # Step 1: Select disease type
+    selected_type = st.selectbox(
+        "Disease type",
+        options=sorted(df["type"].dropna().unique()),
+        key = key + "dis_typ_02",
+    )
+    # Step 2: Select disease within type
+    df_filtered = df.loc[df["type"] == selected_type]
+    selected_disease = st.multiselect(
+        "Select diseases", 
+        options=df_filtered["dis_abbrev"].tolist(), 
+        default=df_filtered["dis_abbrev"].tolist(), 
+        # persist_state = "session",
+        # key = key + "dis_sel_002", # this prevents initial default
+        )
+    return selected_disease
+
+def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality, df_for_selector):
+
     with st.sidebar:
+
+        select_mode = st.segmented_control(
+            "Selection mode",
+            label_visibility = "collapsed",
+            options=["By-category", "Free"],
+            default="By-category",
+            selection_mode="single",
+            key=key + "filt_selector"
+            )
+
+        selected_outcome = st.radio(
+            "Select outcome", 
+            label_visibility = "collapsed",
+            options = ["Incidence", "Count"], 
+            index=0, 
+            key = key + "sel_outcome_1", 
+            persist_state = "session", horizontal=True,)
+
         # select outcome and diseases via form
-        with st.form(key="sel_outcome_0"):
-            selected_outcome = st.radio("Select outcome", options = ["Incidence", "Count"], index=0, key = key + "sel_outcome_1", 
-                persist_state = "session", horizontal=True,)
-    
-            opt_disea = dat_wide['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
-                max_selections=10, key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+        if select_mode == "Free":
+            with st.form(key="sel_outcome_0"):
+                opt_disea = dat_wide['dis_abbrev'].unique().tolist()
+                sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:2], 
+                    max_selections=10, 
+                    key = key + "disease_form1")
+                submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+        # select outcome by categories
+        if select_mode == "By-category":
+            with st.container(border=True):
+                sel_dis = disease_selector(df_for_selector, key = "by_cat")    
 
     # temp 
     if selected_outcome == "Incidence": 
@@ -95,21 +134,43 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
     st.caption("Tip: Select one or more diseases using the left sidebar.")
     st.caption("Tip: With mouse Zoom (wheel) and pan (left-click-drag), double-click to reset.")
 
-def ui_render_basic_facet_plot_page(data, key):
+def ui_render_basic_facet_plot_page(data, key, df_for_selector):
     """
     """
     with st.sidebar:
+
+        select_mode = st.segmented_control(
+            "Selection mode",
+            label_visibility = "collapsed",
+            options=["By-category", "Free"],
+            default="By-category",
+            selection_mode="single",
+            key=key + "filt_selector"
+            )
+
+        radio_labels = {"incValue" : "Incidence", "value" : "Count", }
+        selected_outcome = st.radio(
+            "Select outcome", 
+            label_visibility = "collapsed",
+            options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
+            persist_state = "session", horizontal=True, 
+            format_func=lambda x: radio_labels[x],
+            )
+
+        # select outcome and diseases via form
+        if select_mode == "Free":
         # select via form
-        with st.form(key="disease_form0"):    
-            radio_labels = {"incValue" : "Incidence", "value" : "Count", }
-            selected_outcome = st.radio("Select outcome", options = radio_labels.keys(), index=0, key = key + "sel_outcome_", 
-                persist_state = "session", horizontal=True, 
-                format_func=lambda x: radio_labels[x],
-                )
-    
-            opt_disea = data['dis_abbrev'].unique().tolist()
-            sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:8], key = key + "disease_form1")
-            submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+            with st.form(key="disease_form0"):    
+                opt_disea = data['dis_abbrev'].unique().tolist()
+                sel_dis = st.multiselect("Select diseases", options=opt_disea, default=opt_disea[0:8], key = key + "disease_form1")
+                submitted = st.form_submit_button("Render plots", key = key + "disease_form2")
+
+        # select outcome by categories
+        if select_mode == "By-category":
+            with st.container(border=True):
+                sel_dis = disease_selector(df_for_selector, key = "asdfsdfvfsf-ads-adsa")    
+
+
 
     # apply user selection upon user's confirmation
     n_dis = len(sel_dis)
@@ -132,29 +193,22 @@ def ui_render_basic_facet_plot_page(data, key):
 
 
 @st.cache_data(show_spinner="Creating plots")
-def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, show_points = False, show_trend = False):
+def make_mini_trend_single_plot(df_plot, height, width, y_var1, tit, show_points = False):
    
     # Keep only required variables
-    df_plot = df_plot[["disease", "date", y_var1, y_var2]].copy()
+    df_plot = df_plot[["disease", "date", y_var1]].copy()
 
     # Reshape to long format
     df_plot = df_plot.melt(
         id_vars=["disease", "date"],
-        value_vars=[y_var1, y_var2],
+        value_vars=[y_var1],
         var_name="measure",
         value_name="resp_var"
     )
 
-    # Rename measures for the legend
-    if show_trend:
-        df_plot["measure"] = df_plot["measure"].map({
-            y_var1: "Data",
-            y_var2: "Trend"
-        })
-    else:
-        df_plot["measure"] = df_plot["measure"].map({
-            y_var1: "Data",
-        })
+    df_plot["measure"] = df_plot["measure"].map({
+        y_var1: "Data",
+    })
 
     y_max = df_plot["resp_var"].max() * 1.2
 
@@ -174,8 +228,11 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
                     labels=False,
                     ticks=True,
                     domain=False,
+                    minExtent=0,
+                    maxExtent=0,
+                    labelPadding=0,
+                    tickSize=2
                 )
-           
             ),
             y=alt.Y(
                 "resp_var:Q",
@@ -186,8 +243,8 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
                     labels=True,
                     ticks=True,
                     domain=False,
-                    minExtent=30,
-                    maxExtent=30
+                    minExtent=0,
+                    maxExtent=0
                 )
             ),
             color=alt.Color(
@@ -223,11 +280,10 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
         .mark_rect(
             fillOpacity=0,
             stroke="#888888",
-            strokeWidth=1.2
+            strokeWidth=1.1
         )
         .encode()
-        )
-
+    )
 
     # Layer and facet
     chart = (
@@ -240,31 +296,26 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
          .properties(
             width=width,
             height=height,
+            padding=0,
             title=alt.TitleParams(
                 text=tit,
                 anchor="middle",
-                fontSize=14,
+                fontSize=12,
                 offset=5
                 ))
         .configure(
-                axis=alt.Axis(
-                    labelPadding=2,
-                    titlePadding=2,
-                    tickSize=2
-                ),
-                padding={
-                    "left": 0,
-                    "right": 2,
-                    "top": 0,
-                    "bottom": 0
-                },
-            )
-        .configure_view(
-            # stroke="#888888",
-            # strokeWidth=1.2
-            stroke=None
+            axis=alt.Axis(
+                labelPadding=2,
+                titlePadding=2,
+                tickSize=2
+            ),
+            padding={
+                "left": 0,
+                "right": 0,
+                "top": 0,
+                "bottom": 0
+            },
         )
-    
     )
 
     return chart

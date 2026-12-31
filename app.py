@@ -33,7 +33,7 @@ st.set_page_config(
 # load styles
 css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
-st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.3 - © 2026 Serge Zaugg</div>""")
+st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.4 - © 2026 Serge Zaugg</div>""")
 st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
 
 # ------------------------------
@@ -42,7 +42,7 @@ st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/ser
 if "di_prep" not in ss:
 
     ss.ref_date = pd.Timestamp.today().normalize()
-    ss.di_prep = "data prep ran successfully"
+    # ss.di_prep = "data prep ran successfully"
 
     # define labels used in multiple pages
     ss.labels = {
@@ -103,6 +103,13 @@ if "di_prep" not in ss:
         print("Cannot load content, Something went wrong with data download")
     else:
         ss.df_overview = get_overview_df()
+        # derive some subsets
+        ss.df_ov_yearly = ss.df_overview[ss.df_overview["yearly"] == "Yes"]
+        ss.df_ov_monthly = ss.df_overview[ss.df_overview["monthly"] == "Yes"]
+        ss.df_ov_weekly = ss.df_overview[ss.df_overview["weekly"] == "Yes"]
+        
+    # makrk status in ss     
+    ss.di_prep = "data prep ran successfully"
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)
@@ -125,17 +132,18 @@ with st.sidebar:
             <div>Data Version: <text>{}</text></div>
             <div>Downloaded: <text>{}</text></div>
             <div>Reference date: <text>{}</text></div>
+            <div><text>{}</text></div>
         </div>
-    """.format(ss.data_version, ss.ts_downl, ss.ref_date.date()),
+    """.format(ss.data_version, ss.ts_downl, ss.ref_date.date(), ss.dl_status),
         unsafe_allow_html=True,
     )
-    st.caption(ss.dl_status)
+    # st.caption(ss.dl_status)
     st.divider()
 
 # pages
 p01 = st.Page("pages/page_landing_cards.py", title="Epi-Radar", default=True)
 p02 = st.Page("pages/page_weekly.py", title="Weekly History")
-p03 = st.Page("pages/page_monthly.py", title="Monthly History")
+p03 = st.Page("pages/page_monthly_01.py", title="Monthly History")
 p04 = st.Page("pages/page_yearly.py", title="Yearly History")
 p05 = st.Page("pages/page_dis_info.py", title="Diseases")
 p06 = st.Page("pages/page_about.py", title="About", visibility="hidden")

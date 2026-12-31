@@ -12,13 +12,9 @@ if ss.status == "error":
     st.warning("Cannot load content", width = 300)
     st.stop()
     
-with st.sidebar:
-    st.markdown("""
-    :primary[Summary:] Explore incidence history from yearly data for multiple diseases.
-    """)
-
 with st.spinner("Rendering plots"):
     ui_render_basic_facet_plot_page(
         data=ss.df_years_all_concat,
         key="ui_trace_y_",
+        df_for_selector = ss.df_ov_yearly 
     )
