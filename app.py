@@ -1,8 +1,6 @@
 # --------------------
 # Author : Serge Zaugg
 # Description : Main streamlit entry point
-# set DEPLOY_MODE=data-service
-# echo %DEPLOY_MODE%
 # Run locally : streamlit run app.py
 # --------------------
 
@@ -19,21 +17,19 @@ from src.utils_dataprep import get_overview_df
 
 prepare_swidis_data = st.cache_data(prepare_swidis_data_raw)
 
-DEPLOY_MODE = os.getenv("DEPLOY_MODE", "direct")
+# handle incoming env variables 
+ss.DEPLOY_MODE = os.getenv("DEPLOY_MODE", "direct")
+PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
+DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
 
 # ------------------------------
 # (1) prepare app
-st.set_page_config(
-    layout="wide",
-    initial_sidebar_state="expanded",
-    page_title="SID-Explorer",
-    page_icon="pics/z_logo_gold.png",
-)
-
-# load styles
+st.set_page_config(layout="wide", initial_sidebar_state="expanded", page_title="SID-Explorer", page_icon="pics/z_logo_gold.png",)
 css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
-st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.4 - © 2026 Serge Zaugg</div>""")
+st.html(f"""<div class="app-label">
+    Swiss Infectious Disease Explorer<br>v1.0.4 ◇ depl-{ss.DEPLOY_MODE}<br>© 2026 Serge Zaugg
+    </div>""")
 st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
 
 # ------------------------------
@@ -42,7 +38,6 @@ st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/ser
 if "di_prep" not in ss:
 
     ss.ref_date = pd.Timestamp.today().normalize()
-    # ss.di_prep = "data prep ran successfully"
 
     # define labels used in multiple pages
     ss.labels = {
@@ -59,10 +54,8 @@ if "di_prep" not in ss:
         "month": "Month",
     }
     
-    # classic streamlit deploy : download and pre-process 
-    if DEPLOY_MODE == "direct":
-        PAR_PATH = Path(os.getenv("PAR_PATH", "config/par_default.yaml"))
-        DURL = os.getenv("SWIDIS_API_URL", "https://api.idd.bag.admin.ch/api/v1")
+    # classic streamlit deploy : web app downloads and pre-processes data 
+    if ss.DEPLOY_MODE == "direct":
         # active data prep
         prep_data_li = prepare_swidis_data(path_params = PAR_PATH, url_data_api = DURL)
         # assign prepared objects to ss 
@@ -77,8 +70,8 @@ if "di_prep" not in ss:
         ss.df_years_all_concat = prep_data_li['data']['df_years_all_concat']
         ss.df_months_recent = prep_data_li['data']['df_months_recent']
         ss.df_weeks_recent = prep_data_li['data']['df_weeks_recent']
-    # Docker deploy : get prepared data from docker volume
-    elif DEPLOY_MODE == "data-service":
+    # Docker deploy : get prepared data from docker volume / PVC
+    elif ss.DEPLOY_MODE == "data-service":
         # DATA_DIR = Path("D:/data") # dev
         DATA_DIR = Path("/data") # docker prod
         latest_data_dir = max(DATA_DIR.glob("swidis_data*/"),key=lambda p: p.name)
@@ -97,7 +90,7 @@ if "di_prep" not in ss:
         ss.df_months_recent = pd.read_parquet(latest_data_dir / "df_months_recent.parquet") 
         ss.df_weeks_recent = pd.read_parquet(latest_data_dir / "df_weeks_recent.parquet") 
     else:
-        raise ValueError(f"Unknown DEPLOY_MODE: {DEPLOY_MODE}")    
+        raise ValueError(f"Unknown DEPLOY_MODE: {ss.DEPLOY_MODE}")    
 
     if ss.status == "error":
         print("Cannot load content, Something went wrong with data download")
@@ -108,7 +101,7 @@ if "di_prep" not in ss:
         ss.df_ov_monthly = ss.df_overview[ss.df_overview["monthly"] == "Yes"]
         ss.df_ov_weekly = ss.df_overview[ss.df_overview["weekly"] == "Yes"]
         
-    # makrk status in ss     
+    # mark status in ss     
     ss.di_prep = "data prep ran successfully"
 
 # ------------------------------

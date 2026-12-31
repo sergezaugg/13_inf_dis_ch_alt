@@ -9,26 +9,22 @@
 
 ### Features
 - Visualizes weekly, monthly, and yearly incidence of infectious diseases in Switzerland
-- Detailed summary of data freshness for each disease
 - Select custom disease subset to compare
-- simple moving-window-based estimation of trends 
+- Simple moving-window-based estimation of trends 
 - Data automatically downloaded via the official FOPH API
-- Protected maintenance page to manually re-download data via API
 
-### Dependencies
-- Python 
-- Streamlit 
-- Altair
+### Dependencies (Python packages)
+Streamlit ◆ [swidis_dataprep](https://github.com/sergezaugg/13_swidis_data_service)
 
-### Dependencies Data Source
-- [FOPH Infectious Disease Data API](https://www.idd.bag.admin.ch/en/portal-data).
+### Dependencies (Data sources)
+[FOPH Infectious Disease Data API](https://www.idd.bag.admin.ch/en/portal-data).
 
 ### Installation
 1. Clone the repository  
 2. Create and activate a Python venv
 3. Install dependencies with ```pip install -r requirements.txt```
 
-### Set a maintenance code (facultative)
+### Set maintenance code via secret (for streamlit.io deployment)
 1. Create a file ```.streamlit/secrets.toml``` with one key: ```maintenancecode```
 2. The value is a string with you code.
 3. This is needed to access the data refresh button in running app
@@ -36,36 +32,35 @@
 ### Usage (Easy with VS Code)
 1. Open this repo with "Open Folder..."
 2. Activate virtual environment (CTRL-SHIFT-P, "Python Select Interpreter") 
-3. Open a terminal and type: ```streamlit run app.py```
+3. In terminal: ```streamlit run app.py```
 
-
+### Set maintenance code via env variable 
 ```
-$env:SWIDIS_API_URL = "https://api.idd.bag.admin.ch/api/v1"
-set SWIDIS_API_URL=https://api.idd.bag.admin.ch/api/v1
+set MAINTENANCE_CODE=1234
 streamlit run app.py
 ```
 
+
+
+### custom start with env variables
+```
+set SWIDIS_API_URL=https://api.idd.bag.admin.ch/api/v1
+set DEPLOY_MODE=direct
+streamlit run app.py
+```
+
+### custom start in data-service mode
+This mode is for docker compose and kubernetes deployments, see [repo](https://github.com/sergezaugg/13_swidis_deployment)  
+DEPLOY_MODE=data-service tells app to take data from a volume 
+```
+set DEPLOY_MODE=data-service
+streamlit run app.py
+```
 
 ### Usage (With CMD terminal under windows)
 1. Open cmd and navigate to root dir of this repo
 3. Activate venv with ```[full-path-to-venv-dir]\Scripts\activate.bat```
 4. type: ```streamlit run app.py```
-
-### Project Structure
-```text
-12_infectious_desease_ch/
-├── .streamlit/          # Streamlit configuration and theme
-├── pages/               # Pages for frontend 
-├── pics/                # Images and logos
-├── resources/           # CSS styles and static codebooks  
-├── src/                 # Data processing and reusable utilities
-├── .gitignore           # Git ignore rules
-├── app.py               # Main app's entry point
-├── config.py            # Python config values needed by code
-├── LICENSE              # MIT License
-├── requirements.txt     # Python dependencies
-└── README.md            # Project documentation
-```
 
 ### Credits
 - Data management and curation: [Swiss Federal Office of Public Health (FOPH)](https://www.bag.admin.ch/)

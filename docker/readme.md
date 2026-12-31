@@ -24,14 +24,3 @@ docker run -d -p 50111:8501 -e MAINTENANCE_CODE="1234" -e API_BASE_URL="https://
 http://localhost:50111  
 
 
-### 2.2 start container fed by dedicated data service
-
-```
-docker volume create swidis_data         
-
-docker run -d -v swidis_data:/data swidis-preproc:0.0.0  
-
-docker run -d -p 50113:8501 -e DEPLOY_MODE="data-service" -e MAINTENANCE_CODE="1234" -v swidis_data:/data  inf-dis-ch:v0.0.0    
-```
-
-http://localhost:50113  
