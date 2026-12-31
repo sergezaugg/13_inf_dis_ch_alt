@@ -193,29 +193,22 @@ def ui_render_basic_facet_plot_page(data, key, df_for_selector):
 
 
 @st.cache_data(show_spinner="Creating plots")
-def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, show_points = False, show_trend = False):
+def make_mini_trend_single_plot(df_plot, height, width, y_var1, tit, show_points = False):
    
     # Keep only required variables
-    df_plot = df_plot[["disease", "date", y_var1, y_var2]].copy()
+    df_plot = df_plot[["disease", "date", y_var1]].copy()
 
     # Reshape to long format
     df_plot = df_plot.melt(
         id_vars=["disease", "date"],
-        value_vars=[y_var1, y_var2],
+        value_vars=[y_var1],
         var_name="measure",
         value_name="resp_var"
     )
 
-    # Rename measures for the legend
-    if show_trend:
-        df_plot["measure"] = df_plot["measure"].map({
-            y_var1: "Data",
-            y_var2: "Trend"
-        })
-    else:
-        df_plot["measure"] = df_plot["measure"].map({
-            y_var1: "Data",
-        })
+    df_plot["measure"] = df_plot["measure"].map({
+        y_var1: "Data",
+    })
 
     y_max = df_plot["resp_var"].max() * 1.2
 
@@ -235,8 +228,11 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
                     labels=False,
                     ticks=True,
                     domain=False,
+                    minExtent=0,
+                    maxExtent=0,
+                    labelPadding=0,
+                    tickSize=2
                 )
-           
             ),
             y=alt.Y(
                 "resp_var:Q",
@@ -247,8 +243,8 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
                     labels=True,
                     ticks=True,
                     domain=False,
-                    minExtent=30,
-                    maxExtent=30
+                    minExtent=0,
+                    maxExtent=0
                 )
             ),
             color=alt.Color(
@@ -284,11 +280,10 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
         .mark_rect(
             fillOpacity=0,
             stroke="#888888",
-            strokeWidth=1.2
+            strokeWidth=1.1
         )
         .encode()
-        )
-
+    )
 
     # Layer and facet
     chart = (
@@ -301,31 +296,26 @@ def make_mini_trend_single_plot(df_plot, height, width, y_var1, y_var2, tit, sho
          .properties(
             width=width,
             height=height,
+            padding=0,
             title=alt.TitleParams(
                 text=tit,
                 anchor="middle",
-                fontSize=14,
+                fontSize=12,
                 offset=5
                 ))
         .configure(
-                axis=alt.Axis(
-                    labelPadding=2,
-                    titlePadding=2,
-                    tickSize=2
-                ),
-                padding={
-                    "left": 0,
-                    "right": 2,
-                    "top": 0,
-                    "bottom": 0
-                },
-            )
-        .configure_view(
-            # stroke="#888888",
-            # strokeWidth=1.2
-            stroke=None
+            axis=alt.Axis(
+                labelPadding=2,
+                titlePadding=2,
+                tickSize=2
+            ),
+            padding={
+                "left": 0,
+                "right": 0,
+                "top": 0,
+                "bottom": 0
+            },
         )
-    
     )
 
     return chart

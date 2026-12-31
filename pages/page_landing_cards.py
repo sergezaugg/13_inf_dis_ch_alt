@@ -37,10 +37,9 @@ for dis_name, df_disease in df_plot.groupby("disease"):
         height=160,
         width=120,
         y_var1=yvars[0],
-        y_var2=yvars[1],
+        # y_var2=yvars[1],
         tit=dis_name,
         show_points = True,
-        show_trend = False,
     )
     latest_date = df_disease["date"].max()
     plots.append([dis_name, plt, latest_date])
@@ -70,12 +69,11 @@ for dis_name, df_disease in df_plot.groupby("disease"):
     plt = make_mini_trend_single_plot(
         df_disease,
         height=90,
-        width=40,
+        width=300,
         y_var1=yvars[0],
-        y_var2=yvars[1],
+        # y_var2=yvars[1],
         tit=dis_name,
         show_points = False,
-        show_trend = False,
     )
     latest_date = df_disease["date"].max()
     plots.append([dis_name, plt, latest_date])
@@ -96,8 +94,10 @@ with st.container(height=500, border=False):
 
 for fig in plots:
     with grid.cell():
-        # c1, c2 = st.columns([10, 1])
-        st.altair_chart(fig[1], theme="streamlit", width="stretch")
-        # with c2:
-        #     add_vert_caption(text="Upd-" + str(fig[2].date()), height=110)
+        st.altair_chart(
+            fig[1],
+            theme="streamlit",
+            width="stretch",
+        )
+
 
