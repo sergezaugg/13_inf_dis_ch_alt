@@ -9,7 +9,7 @@ backgroundColor = "#F7F3EA"
 secondaryBackgroundColor = "#e4dfd7"
 textColor = "#40372D"
 linkColor = "#9B713A"
-borderColor = "#D5C7B3"
+borderColor = "#70695f"
 chartCategoricalColors = [
     "#fcbd1f",
     "#f5440e",
@@ -24,7 +24,7 @@ backgroundColor = "#000000"
 secondaryBackgroundColor = "#18110d"
 textColor = "#f1efeb"
 linkColor = "#C5A64A"
-borderColor = "#3f392f"
+borderColor = "#615c52"
 chartCategoricalColors = [
     "#DAA520",
     "#f5440e",

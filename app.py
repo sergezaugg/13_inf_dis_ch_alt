@@ -33,7 +33,7 @@ st.set_page_config(
 # load styles
 css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
-st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.3 - © 2026 Serge Zaugg</div>""")
+st.html("""<div class="app-label">Swiss Infectious Disease Explorer<br>v1.0.4 - © 2026 Serge Zaugg</div>""")
 st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
 
 # ------------------------------
@@ -110,11 +110,6 @@ if "di_prep" not in ss:
         
     # makrk status in ss     
     ss.di_prep = "data prep ran successfully"
-
-
-
-
-
 
 # ------------------------------
 # (3) Protects ss keys from being deleted (for multi-page consistency across clicks)

@@ -29,7 +29,6 @@ cols = [
 df_display = df_display[cols]
 
 st.dataframe(
-    # df_display.style.map(highlight_yes),
     df_display,
     hide_index=True,
     width="content",
@@ -45,4 +44,4 @@ st.dataframe(
     },
 )
 
-st.text("Tip: This table is scrollable & sortable, see options in table's header")
+st.caption("Tip: This table is scrollable & sortable, see options in table's header")
