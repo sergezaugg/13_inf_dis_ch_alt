@@ -11,7 +11,7 @@ textColor = "#40372D"
 linkColor = "#9B713A"
 borderColor = "#70695f"
 chartCategoricalColors = [
-    "#fcbd1f",
+    "#f0b41d",
     "#f5440e",
     "#C47A5A",
     "#7B91AC",

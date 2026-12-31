@@ -28,7 +28,7 @@ st.set_page_config(layout="wide", initial_sidebar_state="expanded", page_title="
 css = Path("styles/styles.css").read_text(encoding="utf-8")
 st.html(f"<style>{css}</style>")
 st.html(f"""<div class="app-label">
-    Swiss Infectious Disease Explorer<br>v1.0.4 ◇ depl-{ss.DEPLOY_MODE}<br>© 2026 Serge Zaugg
+    Swiss Infectious Disease Explorer<br>v1.0.5 ◇ depl-{ss.DEPLOY_MODE}<br>© 2026 Serge Zaugg
     </div>""")
 st.logo(image="pics/z_logo_gold.png", size="large", link="https://github.com/sergezaugg")
 
